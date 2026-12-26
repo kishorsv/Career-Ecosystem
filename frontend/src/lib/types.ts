@@ -1,0 +1,310 @@
+export type UserRole = "student" | "company" | "college" | "admin";
+
+export type VerificationStatus = "pending" | "verified" | "rejected" | "under_review";
+
+export type OpportunityType = "internship" | "job" | "project";
+
+export type ApplicationStatus =
+  | "submitted"
+  | "under_review"
+  | "shortlisted"
+  | "assessment_assigned"
+  | "interview_scheduled"
+  | "offered"
+  | "rejected"
+  | "withdrawn";
+
+export interface User {
+  id: string;
+  email: string;
+  full_name: string;
+  role: UserRole;
+  is_active: boolean;
+  is_adult_verified: boolean;
+  consent_accepted: boolean;
+  verification_status: VerificationStatus;
+  created_at: string;
+}
+
+export interface AuthSession {
+  access_token: string;
+  token_type: string;
+  user: User;
+}
+
+export interface Skill {
+  id: string;
+  name: string;
+  category: string;
+  description?: string;
+}
+
+export interface StudentSkill {
+  id: string;
+  student_id: string;
+  skill_id: string;
+  skill_name: string;
+  category: string;
+  proficiency_level: "beginner" | "intermediate" | "advanced" | "verified";
+  verified_score: number;
+  evidence_count: number;
+  is_verified: boolean;
+}
+
+export interface WorkEvidence {
+  id: string;
+  student_id: string;
+  title: string;
+  evidence_type: "project" | "assessment" | "achievement" | "review" | "endorsement" | "file";
+  summary: string;
+  artifact_url?: string;
+  repo_url?: string;
+  skills_demonstrated: string[];
+  reviewer_name?: string;
+  reviewer_role?: string;
+  reviewer_org?: string;
+  rating?: number;
+  verified: boolean;
+  visibility: "public" | "employers_and_colleges" | "private";
+  created_at: string;
+}
+
+export interface Endorsement {
+  id: string;
+  student_id: string;
+  endorser_name: string;
+  endorser_role: string;
+  endorser_org: string;
+  endorser_type: "company" | "college" | "faculty";
+  skill_tags: string[];
+  comment: string;
+  rating: number;
+  visibility: "public" | "private";
+  created_at: string;
+}
+
+export interface StudentProfile {
+  id: string;
+  user_id: string;
+  full_name: string;
+  email: string;
+  headline: string;
+  bio: string;
+  college_id?: string;
+  college_name: string;
+  department_name: string;
+  programme: string;
+  graduation_year: number;
+  cgpa?: number;
+  city: string;
+  country: string;
+  passport_slug: string;
+  resume_url?: string;
+  github_url?: string;
+  linkedin_url?: string;
+  readiness_score: number;
+  passport_public: boolean;
+  privacy_settings: {
+    show_email: boolean;
+    show_cgpa: boolean;
+    show_assessments: boolean;
+    show_reviews: boolean;
+    show_endorsements: boolean;
+  };
+  skills: StudentSkill[];
+  evidence: WorkEvidence[];
+  endorsements: Endorsement[];
+}
+
+export interface CompanyProfile {
+  id: string;
+  user_id: string;
+  company_name: string;
+  industry: string;
+  city: string;
+  country: string;
+  website: string;
+  size_band: string;
+  description: string;
+  verification_status: VerificationStatus;
+  verified_badge: boolean;
+  active_opportunities_count: number;
+}
+
+export interface CollegeProfile {
+  id: string;
+  user_id: string;
+  institution_name: string;
+  aishe_or_code: string;
+  city: string;
+  state: string;
+  country: string;
+  website: string;
+  accreditation: string;
+  verification_status: VerificationStatus;
+  total_students: number;
+  placement_rate: number;
+}
+
+export interface Department {
+  id: string;
+  college_id: string;
+  name: string;
+  code: string;
+  head_name: string;
+  programme_level: "Undergraduate" | "Postgraduate" | "Diploma" | "Integrated";
+  student_count: number;
+  placed_count: number;
+}
+
+export interface Opportunity {
+  id: string;
+  company_id: string;
+  company_name: string;
+  company_verified: boolean;
+  title: string;
+  opportunity_type: OpportunityType;
+  location: string;
+  work_mode: "Remote" | "Hybrid" | "On-site";
+  stipend_or_ctc: string;
+  duration: string;
+  required_skills: string[];
+  description: string;
+  problem_statement?: string;
+  status: "open" | "paused" | "closed" | "flagged";
+  moderation_status: "approved" | "pending" | "flagged";
+  applicants_count: number;
+  deadline: string;
+  created_at: string;
+}
+
+export interface ProjectItem {
+  id: string;
+  title: string;
+  owner_id: string;
+  owner_name: string;
+  company_name?: string;
+  category: string;
+  difficulty: "Starter" | "Intermediate" | "Industry Live";
+  status: "open" | "in_progress" | "submitted" | "verified";
+  tech_stack: string[];
+  description: string;
+  deliverables: string[];
+  repo_url?: string;
+  demo_url?: string;
+  review_score?: number;
+  review_feedback?: string;
+  created_at: string;
+}
+
+export interface Application {
+  id: string;
+  opportunity_id: string;
+  opportunity_title: string;
+  opportunity_type: OpportunityType;
+  company_name: string;
+  student_id: string;
+  student_name: string;
+  student_college: string;
+  status: ApplicationStatus;
+  skill_match_pct: number;
+  cover_note: string;
+  interview_at?: string;
+  interview_link?: string;
+  reviewer_notes?: string;
+  created_at: string;
+}
+
+export interface AssessmentQuestion {
+  id: string;
+  prompt: string;
+  options: string[];
+  correct_index: number;
+}
+
+export interface Assessment {
+  id: string;
+  title: string;
+  skill_category: string;
+  difficulty: "Foundation" | "Intermediate" | "Advanced";
+  duration_minutes: number;
+  company_name?: string;
+  pass_score: number;
+  questions: AssessmentQuestion[];
+}
+
+export interface AssessmentResult {
+  id: string;
+  assessment_id: string;
+  assessment_title: string;
+  student_id: string;
+  score: number;
+  passed: boolean;
+  submitted_at: string;
+}
+
+export interface Team {
+  id: string;
+  name: string;
+  project_id?: string;
+  project_title: string;
+  focus_area: string;
+  max_members: number;
+  members: Array<{
+    user_id: string;
+    name: string;
+    role_in_team: string;
+  }>;
+  tasks: Array<{
+    id: string;
+    title: string;
+    done: boolean;
+    assignee: string;
+  }>;
+}
+
+export interface NotificationItem {
+  id: string;
+  user_id: string;
+  title: string;
+  message: string;
+  category: "application" | "verification" | "assessment" | "review" | "system";
+  is_read: boolean;
+  created_at: string;
+}
+
+export interface SubscriptionPlan {
+  id: string;
+  org_name: string;
+  org_type: "company" | "college";
+  plan_tier: "Starter" | "Growth" | "Enterprise" | "Campus";
+  billing_cycle: "monthly" | "annual";
+  amount_inr: number;
+  status: "active" | "trialing" | "past_due" | "cancelled";
+  renewal_date: string;
+}
+
+export interface OrganisationVerification {
+  id: string;
+  org_id: string;
+  org_name: string;
+  org_type: "company" | "college" | "student";
+  registration_number: string;
+  domain: string;
+  document_url: string;
+  status: VerificationStatus;
+  notes?: string;
+  submitted_at: string;
+}
+
+export interface AuditLog {
+  id: string;
+  actor_email: string;
+  actor_role: UserRole;
+  action: string;
+  target_type: string;
+  target_id: string;
+  details: string;
+  ip_address: string;
+  created_at: string;
+}

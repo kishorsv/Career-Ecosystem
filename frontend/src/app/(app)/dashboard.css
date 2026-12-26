@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Familjen Grotesk", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+/* Dashboard shell tokens matching the Career Ecosystem palette */
+.ce-app-root {
+  min-height: 100vh;
+  background-color: #f7f9fa;
+  color: #1f3038;
+  font-family: "Familjen Grotesk", system-ui, sans-serif;
+}
+
+html[data-theme="dark"] .ce-app-root {
+  background-color: #0e1418;
+  color: #edf2f5;
+}
+
+/* Ensure kit system.css rules don't constrain dashboard containers */
+.ce-app-root .ce-card {
+  border-radius: 12px;
+  border: 1px solid rgb(31 48 56 / 0.12);
+  background: #ffffff;
+}
+
+html[data-theme="dark"] .ce-app-root .ce-card {
+  border-color: rgb(255 255 255 / 0.12);
+  background: #161f25;
+}
+
+.ce-app-root h1,
+.ce-app-root h2,
+.ce-app-root h3 {
+  font-family: "Familjen Grotesk", system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}

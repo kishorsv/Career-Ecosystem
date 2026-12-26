@@ -1,0 +1,499 @@
+/* Career Ecosystem — Scoped page & visual CSS (complements unmodified kit assets) */
+
+/* Ensure readable lead & body copy uses full 7:1+ ink contrast */
+.hero--centred .hero__lead {
+  color: var(--ink);
+}
+
+/* Hero centred dark workspace window */
+.hero__window {
+  background:
+    radial-gradient(120% 60% at 70% 118%, #5b787c 0 40%, transparent 41%),
+    radial-gradient(90% 50% at 10% 108%, #3c5960 0 42%, transparent 43%),
+    radial-gradient(80% 40% at 60% 92%, #9eb7c3 0 40%, transparent 41%),
+    linear-gradient(#7aa2b8, #b6cdd9 70%, #d4e1e8);
+}
+
+.ce-win--dark {
+  background: #141c21;
+  color: #e9eff2;
+  border-color: rgb(255 255 255 / 0.12);
+}
+
+.ce-win--dark .d-win__bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  font-size: 13px;
+  color: #9bb0ba;
+}
+
+.ce-win--dark .d-win__dots {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.ce-win--dark .d-win__dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.22);
+  display: block;
+}
+
+.ce-win--dark .d-win__bar b {
+  color: #f4f7f8;
+  font-weight: 500;
+}
+
+.ce-win--dark .d-win__bar .sp {
+  flex: 1;
+}
+
+.ce-win--dark .d-win__body {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  min-height: 360px;
+}
+
+.ce-win--dark .inbox {
+  border-right: 1px solid rgb(255 255 255 / 0.08);
+  padding: 12px;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+}
+
+.ce-win--dark .inbox .q {
+  height: 32px;
+  margin-bottom: 6px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.06);
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  color: #8ea3ad;
+  font-size: 12px;
+}
+
+.ce-win--dark .inbox .t {
+  display: grid;
+  grid-template-columns: 30px 1fr auto;
+  gap: 1px 10px;
+  padding: 8px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.ce-win--dark .inbox .t.is-on {
+  background: rgb(255 255 255 / 0.08);
+}
+
+.ce-win--dark .inbox .t i {
+  grid-row: 1 / span 2;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font: 500 12px/1 var(--font-text);
+  font-style: normal;
+  color: #141c21;
+}
+
+.ce-win--dark .inbox .t b {
+  font-weight: 500;
+  color: #f4f7f8;
+}
+
+.ce-win--dark .inbox .t time {
+  color: #8ea3ad;
+  font-size: 12px;
+}
+
+.ce-win--dark .inbox .t span {
+  grid-column: 2 / -1;
+  color: #9bb0ba;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ce-win--dark .convo {
+  padding: 16px 20px;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.ce-win--dark .ce-msg {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.05);
+  border: 1px solid rgb(255 255 255 / 0.08);
+  font-size: 13px;
+  line-height: 1.45;
+  color: #e4ecef;
+}
+
+.ce-win--dark .ce-msg--bot {
+  background: #1f2b33;
+}
+
+.ce-win--dark .ce-tool {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #7ccbd3;
+}
+
+.ce-win--dark .acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ce-win--dark .acts span {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 99px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 500;
+  background: #f4f7f8;
+  color: #141c21;
+}
+
+.ce-win--dark .acts span + span {
+  background: rgb(255 255 255 / 0.1);
+  color: #e9eff2;
+}
+
+@media (max-width: 639px) {
+  .ce-win--dark .d-win__body {
+    grid-template-columns: 1fr;
+  }
+  .ce-win--dark .inbox,
+  .ce-win--dark .d-win__bar .sp ~ span,
+  .ce-win--dark .ce-tool {
+    display: none;
+  }
+  .ce-win--dark .convo {
+    padding: 12px 14px;
+  }
+}
+
+/* App-frame recipe from sections-library.md */
+#workspace > .wrap {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.app.ui {
+  flex: 1 1 auto;
+  min-height: 440px;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  margin-top: var(--s-6);
+  background: var(--u-bg, #ffffff);
+  border: 1px solid var(--u-border, var(--line));
+  border-radius: var(--u-r, var(--r-lg));
+  box-shadow: var(--u-shadow, 0 12px 32px -12px rgb(0 0 0 / 0.12));
+}
+
+.app > .app__pane {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.app > .app__pane + .app__pane {
+  border-left: 1px solid var(--u-line, var(--line));
+}
+
+.app > .app__pane > .ui-panel {
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.app > .app__pane::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 64px;
+  background: linear-gradient(transparent, var(--u-bg, #ffffff));
+  pointer-events: none;
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .app.ui {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  }
+}
+
+@media (max-width: 1023px) {
+  .app.ui {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .app > .app__pane--list {
+    max-height: 240px;
+  }
+  .app > .app__pane--list::after {
+    display: none;
+  }
+  .app .ui-win__side {
+    display: none;
+  }
+  .app .ui-win__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app > .app__pane + .app__pane {
+    border-left: 0;
+    border-top: 1px solid var(--u-line, var(--line));
+  }
+}
+
+@media (max-width: 639px) {
+  .app.ui {
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 320px;
+  }
+  .app > .app__pane--list {
+    display: none;
+  }
+  .app > .app__pane + .app__pane {
+    border-top: 0;
+  }
+}
+
+/* Feature cards panel height */
+#features .panel {
+  --p-h: 320px;
+}
+
+@media (max-width: 639px) {
+  #features .panel {
+    --p-h: 172px;
+  }
+  #features .ui-tg:nth-child(n + 4),
+  #features .ui-check:nth-child(n + 4) {
+    display: none;
+  }
+}
+
+/* Integrations diagram panel */
+#integrations .panel {
+  --p-h: 480px;
+  position: relative;
+  min-height: 480px;
+}
+@media (max-width: 639px) {
+  #integrations .panel {
+    --p-h: 340px;
+    min-height: 340px;
+  }
+}
+
+/* Plan card compact layout so pricing section clears --padb cleanly */
+#pricing .card--plan {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: var(--s-5);
+  gap: var(--s-3);
+}
+#pricing .card--plan .checks {
+  margin-top: var(--s-3);
+  gap: var(--s-2);
+}
+
+/* Dark theme toggle override */
+html[data-theme="dark"] {
+  --p-bg: #11181c;
+  --p-surface: #1a242a;
+  --p-ink: #f1f5f7;
+  --p-muted: #9eb0b8;
+  --p-accent: #38b2bf;
+  --p-accent-ink: #0c1316;
+  --p-action: #38b2bf;
+  --p-action-ink: #0c1316;
+  --p-inv-bg: #f7f9fa;
+  --p-inv-surface: #ecf0f2;
+  --p-inv-ink: #1f3038;
+  --p-inv-muted: #5d6b72;
+  --p-inv-accent: #0d7480;
+  --p-inv-accent-ink: #ffffff;
+  --p-inv-action: #0d7480;
+  --p-inv-action-ink: #ffffff;
+}
+
+/* Inner public pages clean layout support */
+.ce-public-inner main > section.section--auto {
+  height: auto;
+  min-height: auto;
+  padding-top: var(--padt);
+  padding-bottom: var(--padb);
+}
+
+.ce-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  font-size: var(--t-label);
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.ce-stack-3 > * + * { margin-top: var(--s-3); }
+.ce-stack-4 > * + * { margin-top: var(--s-4); }
+.ce-stack-5 > * + * { margin-top: var(--s-5); }
+.ce-stack-6 > * + * { margin-top: var(--s-6); }
+.ce-mt-6 { margin-top: var(--s-6); }
+.ce-mt-7 { margin-top: var(--s-7); }
+
+/* Statement & workflow rhythm */
+.ce-statement-wrap {
+  padding-block: var(--s-4);
+}
+.ce-statement-headline {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: clamp(36px, 4.2vw, 68px);
+  line-height: 1.04;
+  letter-spacing: var(--display-tracking-xl);
+  max-width: 18ch;
+  margin: 0;
+}
+
+.ce-skill-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-top: var(--s-6);
+}
+.ce-skill-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--t-small);
+  font-weight: 500;
+}
+
+.ce-workflow-cols {
+  margin-top: var(--s-7);
+}
+.ce-workflow-cols h3 {
+  font-size: var(--t-card);
+  font-weight: 500;
+  margin: var(--s-3) 0 var(--s-2);
+}
+.ce-workflow-cols p {
+  font-size: var(--t-body);
+  color: var(--ink);
+  margin: 0;
+}
+
+/* Auth & form card styling inside public pages */
+.ce-auth-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: var(--s-7);
+}
+@media (max-width: 639px) {
+  .ce-auth-panel {
+    padding: var(--s-5);
+  }
+}
+
+.ce-role-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3);
+}
+@media (max-width: 639px) {
+  .ce-role-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ce-role-btn {
+  text-align: left;
+  padding: var(--s-4);
+  border-radius: var(--r-md);
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
+}
+.ce-role-btn.is-active {
+  border-color: var(--action);
+  background: color-mix(in oklab, var(--action) 8%, var(--bg));
+}
+.ce-role-btn strong {
+  display: block;
+  font-size: var(--t-body);
+  font-weight: 500;
+}
+.ce-role-btn span {
+  display: block;
+  font-size: var(--t-small);
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.ce-field-grid {
+  display: grid;
+  gap: var(--s-4);
+}
+.ce-input, .ce-select, .ce-textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: 16px;
+}
+.ce-textarea {
+  min-height: 112px;
+  resize: vertical;
+}
+.ce-label {
+  display: block;
+  font-size: var(--t-small);
+  font-weight: 500;
+  margin-bottom: 6px;
+  color: var(--ink);
+}
+.ce-error-msg {
+  font-size: var(--t-small);
+  color: #b42318;
+  margin-top: 6px;
+}
+.ce-success-msg {
+  padding: 12px 14px;
+  border-radius: var(--r-sm);
+  background: color-mix(in oklab, var(--action) 10%, var(--bg));
+  border: 1px solid var(--action);
+  color: var(--ink);
+  font-size: var(--t-small);
+}
