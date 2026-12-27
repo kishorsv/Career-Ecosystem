@@ -8,6 +8,7 @@ import {
   BookOpen,
   Building2,
   ClipboardCheck,
+  CreditCard,
   FolderGit2,
   GraduationCap,
   Handshake,
@@ -34,6 +35,7 @@ import {
   CollegeProjectManagementPanel,
   CollegeSkillTrackingPanel,
 } from "@/components/college/CollegePartnershipsAndReportsPanels";
+import { BillingDashboardPanel } from "@/components/billing/BillingDashboardPanel";
 import { useLiveWorkspaceSync } from "@/components/dashboard/useLiveWorkspaceSync";
 import {
   loadWorkspaceStore,
@@ -95,6 +97,7 @@ export default function CollegeDashboardPage() {
     { id: "partnerships", label: "Company Partnerships", icon: <Handshake className="h-4 w-4" /> },
     { id: "placements", label: "Internships & Placements", icon: <Award className="h-4 w-4" /> },
     { id: "reports", label: "Reports & Analytics", icon: <BarChart3 className="h-4 w-4" /> },
+    { id: "billing", label: "Billing & Plans", icon: <CreditCard className="h-4 w-4" /> },
     {
       id: "notifications",
       label: "Notifications",
@@ -250,6 +253,9 @@ export default function CollegeDashboardPage() {
                 onNavigateTab={setTab}
                 onFlash={showFlash}
               />
+            )}
+            {tab === "billing" && (
+              <BillingDashboardPanel role="college" onFlash={showFlash} />
             )}
             {(tab === "notifications" || tab === "settings") && (
               <CollegeNotificationsAndSettingsPanel

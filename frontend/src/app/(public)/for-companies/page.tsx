@@ -1,77 +1,79 @@
 import Link from "next/link";
+import { PartnershipEnquiryForm } from "@/components/PartnershipEnquiryForm";
 
-const COLLEGE_CAPABILITIES = [
+const COMPANY_CAPABILITIES = [
   {
-    title: "Department & Programme Management",
-    text: "Organise cohorts across UG, PG, and diploma programmes with department heads and readiness metrics.",
+    title: "Verified Organisation Badge",
+    text: "Complete domain and corporate registration verification to publish trusted campus roles and briefs.",
   },
   {
-    title: "Student Performance Analytics",
-    text: "Monitor skill verification rates, assessment pass trends, and Industry Readiness scores by department.",
+    title: "Internships, Jobs & Problem Exchange",
+    text: "Post paid internships, full-time engineering roles, or practical 2–6 week industry challenges.",
   },
   {
-    title: "Faculty Endorsements & Coordination",
-    text: "Let faculty coordinators verify capstone projects and sign official campus endorsements on student passports.",
+    title: "Search by Verified Skills",
+    text: "Filter student candidates by completed artifacts, rubric ratings, and benchmark scores instead of keyword guesses.",
   },
   {
-    title: "Campus-to-Company Bridge",
-    text: "Build structured partnerships with verified employers for Problem Exchange cohorts and campus drives.",
+    title: "Shortlisting & Interview Scheduling",
+    text: "Move candidates smoothly across review stages, assign skill assessments, and schedule interview links.",
   },
   {
-    title: "Internship & Placement Tracking",
-    text: "Follow every internship approval, interview stage, and final offer across academic batches in one view.",
+    title: "Structured Project Evaluation",
+    text: "Grade student deliverables with explicit feedback that issues signed evidence onto their Work Proof Passport.",
   },
   {
-    title: "Reports & Audit Exports",
-    text: "Generate downloadable CSV placement summaries and accreditation-ready cohort breakdowns.",
+    title: "Hiring Analytics & Team Access",
+    text: "Monitor pipeline conversion rates, skill supply across partner campuses, and collaborate with hiring reviewers.",
   },
 ];
 
-export default function ForCollegesPage() {
+export default function ForCompaniesPage() {
   return (
     <div className="ce-public-inner">
       <main id="top">
-        <section className="section section--auto" aria-labelledby="colleges-h">
+        <section className="section section--auto" aria-labelledby="companies-h">
           <div className="wrap">
             <div className="grid">
               <div className="span-7 ce-stack-5">
-                <span className="ce-badge">For Colleges &amp; Placement Offices</span>
-                <h1 id="colleges-h">
-                  Connect departments directly to verified employers.
+                <span className="ce-badge">For Companies &amp; Hiring Teams</span>
+                <h1 id="companies-h">
+                  Hire campus builders backed by reviewed work.
                 </h1>
                 <p className="t-lead">
-                  Give placement cells, faculty mentors, and department heads
-                  visibility into student skill readiness, active internships,
-                  and employer partnerships.
+                  Publish real-world engineering or product briefs, evaluate
+                  student deliverables directly, and recruit verified talent
+                  across Indian and international campuses.
                 </p>
                 <div className="btn-row">
                   <Link
                     className="btn btn--primary"
-                    href="/register?role=college"
+                    href="/register?role=company"
                   >
-                    Register institution
+                    Get team access
                   </Link>
                   <Link
                     className="btn btn--secondary"
-                    href="/dashboard/college"
+                    href="/dashboard/company"
                   >
-                    Open college workspace
+                    Open company workspace
                   </Link>
                 </div>
               </div>
-              <div className="span-5 ce-auth-panel ce-stack-4">
-                <h3>Built for campus governance</h3>
-                <ul className="checks">
-                  <li>Institution verification with AISHE/code checks</li>
-                  <li>Department and faculty roster management</li>
-                  <li>Live internship and offer tracking</li>
-                  <li>One-click CSV placement reporting</li>
-                </ul>
+              <div className="span-5">
+                <PartnershipEnquiryForm
+                  defaultType="company"
+                  allowTypeSelection
+                  sourceChannel="for-companies-page"
+                  heading="Publish a pilot challenge or hiring partnership"
+                  description="Startups, established companies, mentors, and challenge sponsors in Karnataka can request onboarding here."
+                  submitLabel="Request Company Partnership"
+                />
               </div>
             </div>
 
             <div className="grid ce-mt-7">
-              {COLLEGE_CAPABILITIES.map((item) => (
+              {COMPANY_CAPABILITIES.map((item) => (
                 <article key={item.title} className="card span-4">
                   <h3>{item.title}</h3>
                   <p className="muted" style={{ marginTop: "var(--s-3)" }}>

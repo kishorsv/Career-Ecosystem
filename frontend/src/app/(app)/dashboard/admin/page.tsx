@@ -8,9 +8,12 @@ import {
   Building2,
   CreditCard,
   FileSearch,
+  Handshake,
   LayoutDashboard,
+  LineChart,
   Settings,
   ShieldCheck,
+  TrendingUp,
   Users,
 } from "lucide-react";
 import { DashboardShell, type NavItem } from "@/components/DashboardShell";
@@ -30,6 +33,11 @@ import {
   AdminModerationAndOpportunitiesPanel,
   AdminReportsAndBillingPanel,
 } from "@/components/admin/AdminGovernancePanels";
+import {
+  AdminGrowthAnalyticsPanel,
+  AdminPartnershipsCrmPanel,
+} from "@/components/admin/AdminGrowthAndCrmPanel";
+import { AdminRevenueAndPricingPanel } from "@/components/admin/AdminRevenueAndPricingPanel";
 import { useLiveWorkspaceSync } from "@/components/dashboard/useLiveWorkspaceSync";
 import {
   loadWorkspaceStore,
@@ -104,6 +112,9 @@ export default function AdminDashboardPage() {
     { id: "opportunities", label: "Opportunity Oversight", icon: <Briefcase className="h-4 w-4" /> },
     { id: "reports", label: "Reports & Analytics", icon: <BarChart3 className="h-4 w-4" /> },
     { id: "subscriptions", label: "Subscriptions", icon: <CreditCard className="h-4 w-4" /> },
+    { id: "revenue", label: "Revenue & Pricing", icon: <TrendingUp className="h-4 w-4" /> },
+    { id: "partnerships", label: "Partnerships CRM", icon: <Handshake className="h-4 w-4" /> },
+    { id: "growth", label: "Growth Analytics", icon: <LineChart className="h-4 w-4" /> },
     { id: "logs", label: "Audit Logs", icon: <FileSearch className="h-4 w-4" /> },
     { id: "settings", label: "Platform Settings", icon: <Settings className="h-4 w-4" /> },
   ];
@@ -222,6 +233,13 @@ export default function AdminDashboardPage() {
                 onFlash={showFlash}
               />
             )}
+            {tab === "revenue" && (
+              <AdminRevenueAndPricingPanel onFlash={showFlash} />
+            )}
+            {tab === "partnerships" && (
+              <AdminPartnershipsCrmPanel onFlash={showFlash} />
+            )}
+            {tab === "growth" && <AdminGrowthAnalyticsPanel />}
             {(tab === "logs" || tab === "settings") && (
               <AdminAuditLogsAndSettingsPanel
                 store={store}

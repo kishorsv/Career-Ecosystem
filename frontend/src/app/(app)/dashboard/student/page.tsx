@@ -8,6 +8,7 @@ import {
   Briefcase,
   ClipboardCheck,
   Compass,
+  CreditCard,
   FileCheck2,
   FolderGit2,
   Gauge,
@@ -46,6 +47,7 @@ import {
   StudentSettingsPanel,
   StudentTeamsPanel,
 } from "@/components/student/StudentDiscoveryAndGrowthPanels";
+import { BillingDashboardPanel } from "@/components/billing/BillingDashboardPanel";
 import { useLiveWorkspaceSync } from "@/components/dashboard/useLiveWorkspaceSync";
 import {
   loadWorkspaceStore,
@@ -117,6 +119,7 @@ export default function StudentDashboardPage() {
     { id: "applications", label: "Applications Tracker", icon: <FileCheck2 className="h-4 w-4" /> },
     { id: "roadmap", label: "Career Roadmap", icon: <Compass className="h-4 w-4" /> },
     { id: "achievements", label: "Achievements & Certs", icon: <Award className="h-4 w-4" /> },
+    { id: "billing", label: "Billing & Plans", icon: <CreditCard className="h-4 w-4" /> },
     {
       id: "notifications",
       label: "Notifications",
@@ -313,6 +316,9 @@ export default function StudentDashboardPage() {
                 onNavigateTab={setTab}
                 onFlash={showFlash}
               />
+            )}
+            {tab === "billing" && (
+              <BillingDashboardPanel role="student" onFlash={showFlash} />
             )}
             {tab === "notifications" && (
               <StudentNotificationsPanel

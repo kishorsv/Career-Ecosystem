@@ -177,6 +177,11 @@ export interface Opportunity {
   applicants_count: number;
   deadline: string;
   created_at: string;
+  is_featured?: boolean;
+  is_sponsored?: boolean;
+  sponsorship_label?: string;
+  listing_fee_inr?: number;
+  boost_expires_at?: string;
 }
 
 export interface ProjectItem {
@@ -285,12 +290,232 @@ export interface NotificationItem {
 export interface SubscriptionPlan {
   id: string;
   org_name: string;
-  org_type: "company" | "college";
-  plan_tier: "Starter" | "Growth" | "Enterprise" | "Campus";
+  org_type: "student" | "company" | "college";
+  plan_tier: string;
   billing_cycle: "monthly" | "annual";
   amount_inr: number;
   status: "active" | "trialing" | "past_due" | "cancelled";
   renewal_date: string;
+}
+
+export type PlanAudience = "student" | "company" | "college";
+
+export interface PricingPlan {
+  id: string;
+  slug: string;
+  audience: PlanAudience;
+  tier_name: string;
+  tagline: string;
+  monthly_price_inr: number;
+  annual_price_inr: number;
+  currency: "INR";
+  trial_days: number;
+  is_featured: boolean;
+  is_active: boolean;
+  sort_order: number;
+  limits: {
+    ai_mentor_hourly?: number;
+    max_listings?: number;
+    featured_slots?: number;
+    sponsored_challenges?: number;
+    team_seats?: number;
+    max_students?: number;
+    max_campuses?: number;
+    custom_themes?: boolean;
+    export_pdf?: boolean;
+    custom_integrations?: boolean;
+  };
+  features: string[];
+  updated_at: string;
+}
+
+export interface BillingAddon {
+  key: "featured_listing" | "sponsored_challenge" | "college_analytics_pack";
+  audience: "company" | "college";
+  title: string;
+  description: string;
+  price_inr: number;
+  currency: "INR";
+  duration_days: number;
+  sponsorship_label?: string;
+  is_active: boolean;
+}
+
+export interface BillingSubscription {
+  id: string;
+  user_id: string;
+  org_id?: string;
+  org_name: string;
+  customer_type: PlanAudience;
+  plan_slug: string;
+  plan_tier: string;
+  billing_cycle: "monthly" | "annual";
+  amount_inr: number;
+  status: "active" | "trialing" | "past_due" | "cancelled" | "expired";
+  cancel_at_period_end: boolean;
+  trial_ends_at?: string;
+  current_period_start: string;
+  current_period_end: string;
+  renewal_date: string;
+  provider: "razorpay" | "razorpay_sandbox";
+  provider_subscription_id?: string;
+  is_demo_record: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PaymentOrder {
+  id: string;
+  order_id: string;
+  idempotency_key: string;
+  subscription_id?: string;
+  user_id: string;
+  customer_name: string;
+  customer_type: PlanAudience;
+  purpose: "subscription" | "featured_listing" | "sponsored_challenge" | "analytics_addon";
+  plan_slug?: string;
+  addon_key?: BillingAddon["key"];
+  opportunity_id?: string;
+  billing_cycle?: "monthly" | "annual";
+  description: string;
+  subtotal_inr: number;
+  gst_rate_pct: number;
+  gst_inr: number;
+  total_inr: number;
+  amount_paise: number;
+  currency: "INR";
+  status: "created" | "paid" | "failed" | "refunded" | "cancelled";
+  provider: "razorpay" | "razorpay_sandbox";
+  provider_payment_id?: string;
+  provider_signature_verified: boolean;
+  failure_reason?: string;
+  is_sandbox: boolean;
+  created_at: string;
+  paid_at?: string;
+}
+
+export interface InvoiceRecord {
+  id: string;
+  invoice_number: string;
+  order_id: string;
+  user_id: string;
+  customer_name: string;
+  customer_type: PlanAudience;
+  line_item: string;
+  subtotal_inr: number;
+  gst_rate_pct: number;
+  gst_inr: number;
+  total_inr: number;
+  currency: "INR";
+  status: "paid" | "refunded" | "void";
+  is_sandbox: boolean;
+  issued_at: string;
+}
+
+export interface RefundRecord {
+  id: string;
+  refund_id: string;
+  order_id: string;
+  payment_id?: string;
+  amount_inr: number;
+  reason: string;
+  status: "initiated" | "processed" | "failed";
+  requested_by: string;
+  is_sandbox: boolean;
+  created_at: string;
+}
+
+export interface WebhookEventRecord {
+  event_id: string;
+  event_type: string;
+  provider: "razorpay";
+  signature_valid: boolean;
+  payload_summary: string;
+  processed_at: string;
+}
+
+export interface AdminRevenueMetrics {
+  verified_live_revenue_inr: number;
+  sandbox_revenue_inr: number;
+  refunded_amount_inr: number;
+  net_verified_inr: number;
+  mrr_inr: number;
+  active_subscriptions: number;
+  trialing_subscriptions: number;
+  cancelled_subscriptions: number;
+  past_due_subscriptions: number;
+  paid_orders_count: number;
+  failed_payments_count: number;
+  refund_count: number;
+  demo_seed_subscriptions_count: number;
+  plan_distribution: Array<{ plan: string; audience: PlanAudience; count: number; mrr_inr: number }>;
+  customer_growth: Array<{ month: string; customers: number; verified_orders: number }>;
+  live_payments_enabled: boolean;
+  provider_mode: "razorpay_live" | "razorpay_test" | "razorpay_sandbox_local";
+}
+
+export type PartnershipType =
+  | "college"
+  | "startup"
+  | "company"
+  | "mentor"
+  | "sponsor"
+  | "demo"
+  | "contact";
+
+export type PartnershipStage =
+  | "new"
+  | "contacted"
+  | "discovery_call"
+  | "pilot_proposed"
+  | "active_partner"
+  | "declined";
+
+export interface PartnershipEnquiry {
+  id: string;
+  reference_id: string;
+  enquiry_type: PartnershipType;
+  stage: PartnershipStage;
+  full_name: string;
+  email: string;
+  organisation_name: string;
+  city: string;
+  role_title: string;
+  cohort_or_team_size: string;
+  target_timeline: string;
+  source_channel: string;
+  message: string;
+  owner_email: string;
+  crm_notes: string;
+  consent_accepted: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface UserActivityEvent {
+  user_id: string;
+  event_type: string;
+  occurred_at: string;
+}
+
+export interface GrowthAnalyticsMetrics {
+  registered_users: number;
+  verified_users: number;
+  active_students: number;
+  active_companies: number;
+  published_opportunities: number;
+  applications_count: number;
+  projects_started: number;
+  projects_completed: number;
+  returning_users: number;
+  paid_conversions: number;
+  customer_retention_pct: number;
+  seeded_baseline_users: number;
+  non_seeded_users: number;
+  partnerships_total: number;
+  partnerships_by_type: Array<{ type: PartnershipType; count: number }>;
+  partnerships_by_stage: Array<{ stage: PartnershipStage; count: number }>;
+  definitions: Record<string, string>;
 }
 
 export interface OrganisationVerification {

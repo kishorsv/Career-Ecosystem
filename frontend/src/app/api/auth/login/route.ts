@@ -1,9 +1,12 @@
 import { metric } from "@vercel/functions";
 import { NextResponse } from "next/server";
 import { attachSessionCookie, signSessionToken } from "@/lib/server/auth";
+import { DEMO_PLATFORM_USERS } from "@/lib/demo-data";
+import { logServerEvent } from "@/lib/server/logger";
 import { checkRateLimit, getClientIdentifier } from "@/lib/server/rate-limit";
 import {
   loadServerDb,
+  persistServerDb,
   sanitizeUser,
   verifyPasswordHash,
 } from "@/lib/server/store";
@@ -41,6 +44,17 @@ export async function POST(req: Request) {
   const { email, password } = parsed.data;
   const db = loadServerDb();
   const existing = db.users.find((u) => u.email.toLowerCase() === email);
+  const isSeededDemoUser =
+    existing &&
+    DEMO_PLATFORM_USERS.some((demoUser) => demoUser.id === existing.id);
+
+  if (isSeededDemoUser && process.env.VERCEL_ENV !== "preview") {
+    metric("auth.login", 1, { outcome: "invalid_credentials" });
+    return NextResponse.json(
+      { error: "Invalid email or password." },
+      { status: 401 }
+    );
+  }
 
   if (isSupabaseConfigured()) {
     const supabase = await createSupabaseServerClient();
@@ -59,6 +73,7 @@ export async function POST(req: Request) {
     }
   } else {
     if (!existing || !verifyPasswordHash(password, existing.password_hash)) {
+      logServerEvent("warn", "auth_login_failed", { ip });
       metric("auth.login", 1, { outcome: "invalid_credentials" });
       return NextResponse.json(
         { error: "Invalid email or password." },
@@ -87,6 +102,18 @@ export async function POST(req: Request) {
     email: safeUser.email,
     role: safeUser.role,
     exp: Date.now() + 1000 * 60 * 60 * 12,
+  });
+
+  persistServerDb({
+    ...db,
+    activityEvents: [
+      {
+        user_id: safeUser.id,
+        event_type: "login",
+        occurred_at: new Date().toISOString(),
+      },
+      ...db.activityEvents,
+    ].slice(0, 1000),
   });
 
   metric("auth.login", 1, { outcome: "success", role: safeUser.role });

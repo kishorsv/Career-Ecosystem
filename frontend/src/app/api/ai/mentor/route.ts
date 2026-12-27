@@ -1,6 +1,7 @@
 import { metric } from "@vercel/functions";
 import { NextResponse } from "next/server";
 import { requireRole } from "@/lib/server/auth";
+import { getUserHourlyAiLimit } from "@/lib/server/billing";
 import { generateCareerMentorGuidance } from "@/lib/server/intelligence";
 import { checkRateLimit, getClientIdentifier } from "@/lib/server/rate-limit";
 import { loadServerDb } from "@/lib/server/store";
@@ -11,7 +12,8 @@ export async function POST(req: Request) {
   const auth = await requireRole(req, ["student", "company", "college", "admin"]);
   if (!auth.ok) return auth.response;
 
-  const hourlyLimit = Number(process.env.AI_RATE_LIMIT_PER_HOUR || 25);
+  const db = loadServerDb();
+  const hourlyLimit = getUserHourlyAiLimit(db, auth.user.id);
   const ip = getClientIdentifier(req);
   const rl = checkRateLimit(`ai:${auth.user.id}:${ip}`, hourlyLimit, 60 * 60_000);
   if (!rl.allowed) {
@@ -47,7 +49,6 @@ export async function POST(req: Request) {
     );
   }
 
-  const db = loadServerDb();
   const student =
     db.students.find((s) => s.user_id === auth.user.id) || db.students[0];
   if (!student) {

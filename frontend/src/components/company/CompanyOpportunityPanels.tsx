@@ -404,6 +404,7 @@ export function CompanyPostOpportunitiesPanel({
   searchQuery,
   mode,
   onUpdateStore,
+  onNavigateTab,
   onFlash,
 }: CompanyPanelProps & { mode: "roles" | "problems" }) {
   const [showCreate, setShowCreate] = useState(false);
@@ -711,6 +712,11 @@ export function CompanyPostOpportunitiesPanel({
                   <h3 className="text-sm font-semibold sm:text-base">{opp.title}</h3>
                   <StatusBadge status={opp.opportunity_type} />
                   <StatusBadge status={opp.status} />
+                  {(opp.is_sponsored || opp.is_featured) && (
+                    <span className="rounded-full border border-amber-500/45 bg-amber-500/12 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-300">
+                      {opp.sponsorship_label || (opp.is_sponsored ? "Sponsored" : "Featured")}
+                    </span>
+                  )}
                 </div>
                 <p className="mt-1 text-xs opacity-65">
                   {opp.company_name} · {opp.location} ({opp.work_mode}) ·{" "}
@@ -733,13 +739,26 @@ export function CompanyPostOpportunitiesPanel({
                 </div>
               </div>
               <div className="flex flex-col items-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => cycleStatus(opp)}
-                  className="rounded-lg border border-current/20 px-3 py-1.5 text-xs font-medium hover:border-[#0d7480]"
-                >
-                  Toggle Status
-                </button>
+                <div className="flex flex-wrap justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onNavigateTab("billing")}
+                    className="rounded-lg border border-[#0d7480]/35 bg-[#0d7480]/8 px-3 py-1.5 text-xs font-medium text-[#0d7480] hover:bg-[#0d7480]/15"
+                  >
+                    {opp.is_sponsored || opp.is_featured
+                      ? "Manage Boost"
+                      : mode === "problems"
+                        ? "Sponsor Brief"
+                        : "Feature Listing"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => cycleStatus(opp)}
+                    className="rounded-lg border border-current/20 px-3 py-1.5 text-xs font-medium hover:border-[#0d7480]"
+                  >
+                    Toggle Status
+                  </button>
+                </div>
                 <span className="inline-flex items-center gap-1 text-[11px] opacity-65">
                   <CheckCircle2 className="h-3 w-3 text-emerald-600" />
                   Moderation: {opp.moderation_status}

@@ -2,6 +2,7 @@ import { metric } from "@vercel/functions";
 import { NextResponse } from "next/server";
 import { requireRole } from "@/lib/server/auth";
 import { computeUnbiasedTalentMatches } from "@/lib/server/intelligence";
+import { paginateArray, parsePaginationParams } from "@/lib/server/security";
 import { loadServerDb, persistServerDb } from "@/lib/server/store";
 
 export async function GET(req: Request) {
@@ -38,9 +39,13 @@ export async function GET(req: Request) {
       },
     }));
 
+  const { page, limit } = parsePaginationParams(req, 25, 100);
+  const paged = paginateArray(matches, page, limit);
+
   metric("company.talent_search", 1, { count: String(matches.length) });
   return NextResponse.json({
-    candidates: matches,
+    candidates: paged.items,
+    pagination: paged.pagination,
     matching_policy:
       "Matching considers only verified project artifacts, demonstrated skills, and student-selected career interests. Demographic fields are excluded.",
   });

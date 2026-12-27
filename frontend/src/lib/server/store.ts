@@ -2,6 +2,8 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import {
+  DEFAULT_BILLING_ADDONS,
+  DEFAULT_PRICING_PLANS,
   DEMO_APPLICATIONS,
   DEMO_ASSESSMENTS,
   DEMO_ASSESSMENT_RESULTS,
@@ -30,6 +32,8 @@ import type {
   Assessment,
   AssessmentResult,
   AuditLog,
+  BillingAddon,
+  BillingSubscription,
   CertificateItem,
   CollegePartnership,
   CollegeProfile,
@@ -37,17 +41,24 @@ import type {
   CompanyTeamMember,
   Department,
   FacultyMember,
+  InvoiceRecord,
   ModerationReport,
   NotificationItem,
   Opportunity,
   OrganisationVerification,
+  PartnershipEnquiry,
+  PaymentOrder,
   PlatformConfig,
+  PricingPlan,
   ProjectItem,
+  RefundRecord,
   Skill,
   StudentProfile,
   SubscriptionPlan,
   Team,
   User,
+  UserActivityEvent,
+  WebhookEventRecord,
 } from "@/lib/types";
 
 export interface StoredAuthRecord extends User {
@@ -74,6 +85,15 @@ export interface ServerDatabaseState {
   teams: Team[];
   notifications: NotificationItem[];
   subscriptions: SubscriptionPlan[];
+  pricingPlans: PricingPlan[];
+  billingAddons: BillingAddon[];
+  billingSubscriptions: BillingSubscription[];
+  paymentOrders: PaymentOrder[];
+  invoices: InvoiceRecord[];
+  refunds: RefundRecord[];
+  webhookEvents: WebhookEventRecord[];
+  partnershipEnquiries: PartnershipEnquiry[];
+  activityEvents: UserActivityEvent[];
   verifications: OrganisationVerification[];
   moderationReports: ModerationReport[];
   auditLogs: AuditLog[];
@@ -134,6 +154,76 @@ function buildInitialServerDb(): ServerDatabaseState {
     teams: structuredClone(DEMO_TEAMS),
     notifications: structuredClone(DEMO_NOTIFICATIONS),
     subscriptions: structuredClone(DEMO_SUBSCRIPTIONS),
+    pricingPlans: structuredClone(DEFAULT_PRICING_PLANS),
+    billingAddons: structuredClone(DEFAULT_BILLING_ADDONS),
+    billingSubscriptions: [
+      {
+        id: "bsub-stu-1",
+        user_id: "usr-student-1",
+        org_name: "Aarav Mehta",
+        customer_type: "student",
+        plan_slug: "student_free",
+        plan_tier: "Free",
+        billing_cycle: "monthly",
+        amount_inr: 0,
+        status: "active",
+        cancel_at_period_end: false,
+        current_period_start: "2026-12-01T00:00:00Z",
+        current_period_end: "2027-01-01T00:00:00Z",
+        renewal_date: "2027-01-01",
+        provider: "razorpay_sandbox",
+        is_demo_record: true,
+        created_at: "2026-12-01T00:00:00Z",
+        updated_at: "2026-12-01T00:00:00Z",
+      },
+      {
+        id: "bsub-comp-1",
+        user_id: "usr-company-1",
+        org_id: "comp-1",
+        org_name: "Aravind Mobility Labs (Sample)",
+        customer_type: "company",
+        plan_slug: "company_starter",
+        plan_tier: "Starter",
+        billing_cycle: "monthly",
+        amount_inr: 4999,
+        status: "trialing",
+        cancel_at_period_end: false,
+        trial_ends_at: "2027-01-10T00:00:00Z",
+        current_period_start: "2026-12-27T00:00:00Z",
+        current_period_end: "2027-01-10T00:00:00Z",
+        renewal_date: "2027-01-10",
+        provider: "razorpay_sandbox",
+        is_demo_record: true,
+        created_at: "2026-12-27T00:00:00Z",
+        updated_at: "2026-12-27T00:00:00Z",
+      },
+      {
+        id: "bsub-col-1",
+        user_id: "usr-college-1",
+        org_id: "col-1",
+        org_name: "NIT Tiruchirappalli (Sample Pilot)",
+        customer_type: "college",
+        plan_slug: "college_campus",
+        plan_tier: "Campus",
+        billing_cycle: "annual",
+        amount_inr: 120000,
+        status: "active",
+        cancel_at_period_end: false,
+        current_period_start: "2026-07-10T00:00:00Z",
+        current_period_end: "2027-07-10T00:00:00Z",
+        renewal_date: "2027-07-10",
+        provider: "razorpay_sandbox",
+        is_demo_record: true,
+        created_at: "2026-07-10T00:00:00Z",
+        updated_at: "2026-07-10T00:00:00Z",
+      },
+    ],
+    paymentOrders: [],
+    invoices: [],
+    refunds: [],
+    webhookEvents: [],
+    partnershipEnquiries: [],
+    activityEvents: [],
     verifications: structuredClone(DEMO_VERIFICATIONS),
     moderationReports: structuredClone(DEMO_MODERATION_REPORTS),
     auditLogs: structuredClone(DEMO_AUDIT_LOGS),
@@ -154,9 +244,9 @@ export function loadServerDb(): ServerDatabaseState {
   if (memoryStore) return memoryStore;
   const dbPath = resolveDbFilePath();
   try {
-    if (fs.existsSync(dbPath)) {
+    if (fs.existsSync(/*turbopackIgnore: true*/ dbPath)) {
       const parsed = JSON.parse(
-        fs.readFileSync(dbPath, "utf8")
+        fs.readFileSync(/*turbopackIgnore: true*/ dbPath, "utf8")
       ) as Partial<ServerDatabaseState>;
       memoryStore = { ...buildInitialServerDb(), ...parsed };
       return memoryStore;

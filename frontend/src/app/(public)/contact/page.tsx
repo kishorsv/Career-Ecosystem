@@ -54,12 +54,8 @@ function ContactFormInner() {
       setEmail("");
       setOrganisation("");
       setMessage("");
-    } else if (!res.fromBackend) {
-      setStatusMessage(
-        "Enquiry validated locally. Connect the FastAPI & PostgreSQL backend (Stages 6–8) to submit and persist enquiries."
-      );
     } else {
-      setErrors({ form: res.error || "Unable to submit enquiry." });
+      setErrors({ form: res.error || "Unable to submit enquiry. Please retry shortly." });
     }
   };
 

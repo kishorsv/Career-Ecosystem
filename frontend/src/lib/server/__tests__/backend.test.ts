@@ -1,11 +1,14 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
 import { proxy } from "@/proxy";
-import { signSessionToken } from "@/lib/server/auth";
+import {
+  signSessionToken,
+  verifySessionToken,
+} from "@/lib/server/auth";
 import { checkRateLimit, resetRateLimitsForTests } from "@/lib/server/rate-limit";
 import { resetServerDb } from "@/lib/server/store";
 import { computeIndustryReadinessBreakdown } from "@/lib/server/intelligence";
@@ -36,6 +39,8 @@ process.env.CE_SERVER_DB_PATH = path.join(
   os.tmpdir(),
   `ce-test-db-${process.pid}.json`
 );
+process.env.SESSION_COOKIE_SECRET = "backend-test-session-secret";
+process.env.VERCEL_ENV = "preview";
 
 async function loginAs(email: string, password = "PilotDemo#2026") {
   const req = new Request("http://localhost:3000/api/auth/login", {
@@ -131,6 +136,35 @@ describe("Career Ecosystem Backend API, Security, RBAC & Intelligence", () => {
 
     const outRes = await logoutPost();
     expect(outRes.status).toBe(200);
+  });
+
+  it("rejects seeded demo credentials outside preview deployments", async () => {
+    const previousVercelEnv = process.env.VERCEL_ENV;
+    process.env.VERCEL_ENV = "production";
+    try {
+      const result = await loginAs("ops@careerecosystem.in");
+      expect(result.res.status).toBe(401);
+    } finally {
+      process.env.VERCEL_ENV = previousVercelEnv;
+    }
+  });
+
+  it("fails closed when production has no session secret", () => {
+    const payload = {
+      userId: "usr-student-1",
+      email: "aarav.mehta@campus.edu.in",
+      role: "student" as const,
+      exp: Date.now() + 60_000,
+    };
+    const token = signSessionToken(payload);
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("SESSION_COOKIE_SECRET", "");
+    try {
+      expect(verifySessionToken(token)).toBeNull();
+      expect(() => signSessionToken(payload)).toThrow("SESSION_COOKIE_SECRET");
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("enforces dashboard RBAC route boundaries in Next.js 16 proxy", () => {

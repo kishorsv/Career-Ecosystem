@@ -152,6 +152,9 @@ export function DashboardShell({
 
   return (
     <div className="flex min-h-screen">
+      <a href="#main-content" className="ce-skip-link">
+        Skip to main content
+      </a>
       {/* Desktop Sidebar — strictly role-scoped navigation */}
       <aside className="hidden w-64 shrink-0 flex-col border-r border-current/10 bg-white dark:bg-[#141c21] lg:flex">
         <div className="flex h-16 items-center gap-2.5 border-b border-current/10 px-5">
@@ -560,7 +563,9 @@ export function DashboardShell({
           </span>
         </nav>
 
-        <div className="flex-1 p-4 sm:p-6 lg:p-8">{children}</div>
+        <main id="main-content" tabIndex={-1} className="flex-1 p-4 outline-none sm:p-6 lg:p-8">
+          {children}
+        </main>
       </div>
     </div>
   );

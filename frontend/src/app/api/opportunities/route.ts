@@ -1,6 +1,7 @@
 import { metric } from "@vercel/functions";
 import { NextResponse } from "next/server";
 import { getAuthenticatedUser, requireRole } from "@/lib/server/auth";
+import { paginateArray, parsePaginationParams } from "@/lib/server/security";
 import { loadServerDb, persistServerDb } from "@/lib/server/store";
 import { OpportunityCreateSchema } from "@/lib/server/validation";
 import type { Opportunity } from "@/lib/types";
@@ -38,7 +39,16 @@ export async function GET(req: Request) {
     );
   }
 
-  return NextResponse.json({ opportunities: list });
+  const sorted = [...list].sort((a, b) => {
+    const scoreA = (a.is_sponsored ? 2 : 0) + (a.is_featured ? 1 : 0);
+    const scoreB = (b.is_sponsored ? 2 : 0) + (b.is_featured ? 1 : 0);
+    if (scoreB !== scoreA) return scoreB - scoreA;
+    return b.created_at.localeCompare(a.created_at);
+  });
+
+  const { page, limit } = parsePaginationParams(req, 50, 100);
+  const paged = paginateArray(sorted, page, limit);
+  return NextResponse.json({ opportunities: paged.items, pagination: paged.pagination });
 }
 
 export async function POST(req: Request) {

@@ -7,6 +7,7 @@ import {
   Briefcase,
   Building2,
   ClipboardCheck,
+  CreditCard,
   FileCheck2,
   FolderGit2,
   LayoutDashboard,
@@ -33,7 +34,9 @@ import {
   CompanyProjectCollaborationPanel,
   CompanyTalentSearchPanel,
 } from "@/components/company/CompanyTalentAndHiringPanels";
+import { BillingDashboardPanel } from "@/components/billing/BillingDashboardPanel";
 import { useLiveWorkspaceSync } from "@/components/dashboard/useLiveWorkspaceSync";
+import { apiRequest } from "@/lib/api";
 import {
   loadWorkspaceStore,
   resetWorkspaceStore,
@@ -93,6 +96,7 @@ export default function CompanyDashboardPage() {
     { id: "collaboration", label: "Project Collaboration", icon: <FolderGit2 className="h-4 w-4" /> },
     { id: "assessments", label: "Assessments & Interviews", icon: <ClipboardCheck className="h-4 w-4" /> },
     { id: "analytics", label: "Hiring Analytics", icon: <BarChart3 className="h-4 w-4" /> },
+    { id: "billing", label: "Billing & Plans", icon: <CreditCard className="h-4 w-4" /> },
     {
       id: "notifications",
       label: "Notifications",
@@ -258,6 +262,27 @@ export default function CompanyDashboardPage() {
                 onUpdateStore={updateStore}
                 onNavigateTab={setTab}
                 onFlash={showFlash}
+              />
+            )}
+            {tab === "billing" && (
+              <BillingDashboardPanel
+                role="company"
+                opportunities={store.opportunities.filter(
+                  (o) => o.company_id === company.id
+                )}
+                onFlash={showFlash}
+                onOpportunitiesChanged={() => {
+                  void apiRequest<{ opportunities: typeof store.opportunities }>(
+                    "/api/opportunities"
+                  ).then((res) => {
+                    if (res.data?.opportunities) {
+                      updateStore((prev) => ({
+                        ...prev,
+                        opportunities: res.data!.opportunities,
+                      }));
+                    }
+                  });
+                }}
               />
             )}
             {(tab === "notifications" || tab === "settings") && (

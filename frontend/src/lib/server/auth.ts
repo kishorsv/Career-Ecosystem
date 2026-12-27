@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { logServerEvent } from "@/lib/server/logger";
 import { getClientIdentifier } from "@/lib/server/rate-limit";
 import {
   loadServerDb,
@@ -14,10 +15,27 @@ import type { User, UserRole } from "@/lib/types";
 export const SESSION_COOKIE_NAME = "ce_server_session";
 export const DEMO_COOKIE_NAME = "ce_demo_preview";
 
-function getCookieSecret(): string {
+let warnedMissingSecret = false;
+
+function getCookieSecret(): string | null {
+  const configured = process.env.SESSION_COOKIE_SECRET;
+  if (configured) return configured;
+  if (process.env.NODE_ENV === "development") {
+    return "career-ecosystem-local-dev-signing-key-change-in-production";
+  }
+  if (process.env.NODE_ENV === "production" && !warnedMissingSecret) {
+    warnedMissingSecret = true;
+    logServerEvent("error", "session_secret_missing_in_production", {
+      note: "Set SESSION_COOKIE_SECRET to a strong 64-char random hex value.",
+    });
+  }
+  return null;
+}
+
+export function shouldUseSecureCookie(): boolean {
   return (
-    process.env.SESSION_COOKIE_SECRET ||
-    "career-ecosystem-local-dev-signing-key-change-in-production"
+    process.env.VERCEL === "1" ||
+    Boolean(process.env.NEXT_PUBLIC_APP_URL?.startsWith("https://"))
   );
 }
 
@@ -29,11 +47,15 @@ export interface SignedSessionPayload {
 }
 
 export function signSessionToken(payload: SignedSessionPayload): string {
+  const secret = getCookieSecret();
+  if (!secret) {
+    throw new Error("SESSION_COOKIE_SECRET must be configured to sign sessions.");
+  }
   const encoded = Buffer.from(JSON.stringify(payload), "utf8").toString(
     "base64url"
   );
   const sig = crypto
-    .createHmac("sha256", getCookieSecret())
+    .createHmac("sha256", secret)
     .update(encoded)
     .digest("base64url");
   return `${encoded}.${sig}`;
@@ -45,8 +67,10 @@ export function verifySessionToken(
   if (!token || !token.includes(".")) return null;
   const [encoded, sig] = token.split(".");
   if (!encoded || !sig) return null;
+  const secret = getCookieSecret();
+  if (!secret) return null;
   const expectedSig = crypto
-    .createHmac("sha256", getCookieSecret())
+    .createHmac("sha256", secret)
     .update(encoded)
     .digest("base64url");
   const sigBuf = Buffer.from(sig);
@@ -81,7 +105,7 @@ export function attachSessionCookie(
     httpOnly: true,
     sameSite: "lax",
     path: "/",
-    secure: process.env.NODE_ENV === "production",
+    secure: shouldUseSecureCookie(),
     maxAge: 60 * 60 * 12,
   });
   return res;

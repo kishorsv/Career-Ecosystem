@@ -206,6 +206,11 @@ export function StudentDiscoveryPanel({
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="text-base font-semibold">{opp.title}</h3>
                       <StatusBadge status={opp.opportunity_type} />
+                      {(opp.is_sponsored || opp.is_featured) && (
+                        <span className="rounded-full border border-amber-500/45 bg-amber-500/12 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-300">
+                          {opp.sponsorship_label || (opp.is_sponsored ? "Sponsored" : "Featured")}
+                        </span>
+                      )}
                       {opp.company_verified && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/12 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
                           <ShieldCheck className="h-3 w-3" /> Verified Org
@@ -411,7 +416,14 @@ export function StudentProblemsPanel({
               <div key={b.id} className="rounded-xl border border-current/12 p-5">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <h3 className="text-base font-semibold">{b.title}</h3>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-base font-semibold">{b.title}</h3>
+                      {(b.is_sponsored || b.is_featured) && (
+                        <span className="rounded-full border border-amber-500/45 bg-amber-500/12 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-300">
+                          {b.sponsorship_label || (b.is_sponsored ? "Sponsored" : "Featured")}
+                        </span>
+                      )}
+                    </div>
                     <p className="mt-1 text-xs opacity-65">
                       {b.company_name} · {b.duration} · {b.stipend_or_ctc}
                     </p>

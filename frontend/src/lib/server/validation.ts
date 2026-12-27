@@ -1,4 +1,14 @@
 import { z } from "zod";
+import { isSafeExternalUrl } from "@/lib/server/security";
+
+const safeUrlField = (maxLen = 400) =>
+  z
+    .string()
+    .trim()
+    .max(maxLen)
+    .refine((v) => isSafeExternalUrl(v), {
+      message: "URL must use http://, https://, or a relative / path.",
+    });
 
 export const SELF_REGISTER_ROLES = ["student", "company", "college"] as const;
 export const ALL_ROLES = ["student", "company", "college", "admin"] as const;
@@ -39,9 +49,9 @@ export const ProfileUpdateSchema = z.object({
   cgpa: z.number().min(0).max(10).optional(),
   city: z.string().trim().max(120).optional(),
   country: z.string().trim().max(80).optional(),
-  github_url: z.string().trim().max(400).optional(),
-  linkedin_url: z.string().trim().max(400).optional(),
-  resume_url: z.string().trim().max(400).optional(),
+  github_url: safeUrlField(400).optional(),
+  linkedin_url: safeUrlField(400).optional(),
+  resume_url: safeUrlField(400).optional(),
   career_interests: z.array(z.string().trim().max(80)).max(10).optional(),
   company_name: z.string().trim().min(2).max(200).optional(),
   industry: z.string().trim().max(160).optional(),
@@ -77,8 +87,8 @@ export const ProblemProposalSchema = z.object({
   problem_id: z.string().trim().min(2),
   title: z.string().trim().min(4).max(200),
   summary: z.string().trim().min(15).max(3000),
-  repo_url: z.string().trim().max(400).optional().default(""),
-  demo_url: z.string().trim().max(400).optional().default(""),
+  repo_url: safeUrlField(400).optional().default(""),
+  demo_url: safeUrlField(400).optional().default(""),
   team_id: z.string().trim().optional(),
   deliverables: z.array(z.string().trim().min(2)).max(12).optional().default(["Repository submission"]),
   tech_stack: z.array(z.string().trim().min(1)).max(10).optional().default([]),
@@ -119,8 +129,8 @@ export const EvidenceCreateSchema = z.object({
   title: z.string().trim().min(3).max(200),
   evidence_type: z.enum(["project", "assessment", "achievement", "file"]).default("project"),
   summary: z.string().trim().min(10).max(3000),
-  repo_url: z.string().trim().max(400).optional(),
-  artifact_url: z.string().trim().max(400).optional(),
+  repo_url: safeUrlField(400).optional(),
+  artifact_url: safeUrlField(400).optional(),
   skills_demonstrated: z.array(z.string().trim().min(1)).min(1).max(10),
   visibility: z.enum(["public", "employers_and_colleges", "private"]).default("public"),
 });
@@ -289,3 +299,106 @@ export function validateUploadFile(
 
   return { valid: true, safeFilename: cleanName };
 }
+
+export const PricingPlanUpdateSchema = z.object({
+  slug: z.string().trim().min(3).max(64),
+  tier_name: z.string().trim().min(2).max(80).optional(),
+  tagline: z.string().trim().min(4).max(220).optional(),
+  monthly_price_inr: z.number().int().min(0).max(10_000_000).optional(),
+  annual_price_inr: z.number().int().min(0).max(100_000_000).optional(),
+  trial_days: z.number().int().min(0).max(90).optional(),
+  is_featured: z.boolean().optional(),
+  is_active: z.boolean().optional(),
+  features: z.array(z.string().trim().min(2).max(200)).min(1).max(12).optional(),
+});
+
+export const BillingOrderCreateSchema = z.object({
+  purpose: z.enum([
+    "subscription",
+    "featured_listing",
+    "sponsored_challenge",
+    "analytics_addon",
+  ]),
+  plan_slug: z.string().trim().min(3).max(64).optional(),
+  billing_cycle: z.enum(["monthly", "annual"]).optional().default("monthly"),
+  opportunity_id: z.string().trim().min(2).max(120).optional(),
+  idempotency_key: z.string().trim().min(4).max(160).optional(),
+});
+
+export const BillingVerifySchema = z.object({
+  order_id: z.string().trim().min(4).max(120),
+  razorpay_payment_id: z.string().trim().min(4).max(120),
+  razorpay_signature: z.string().trim().min(8).max(256),
+});
+
+export const BillingFailSchema = z.object({
+  order_id: z.string().trim().min(4).max(120),
+  failure_reason: z.string().trim().min(3).max(300).default("Payment declined by issuing bank."),
+});
+
+export const BillingCancelSchema = z.object({
+  subscription_id: z.string().trim().min(3).max(120),
+  immediate: z.boolean().optional().default(false),
+});
+
+export const BillingRenewSchema = z.object({
+  subscription_id: z.string().trim().min(3).max(120),
+  simulate_outcome: z.enum(["paid", "failed"]).optional().default("paid"),
+});
+
+export const BillingRefundSchema = z.object({
+  order_id: z.string().trim().min(4).max(120),
+  reason: z.string().trim().min(5).max(300),
+  amount_inr: z.number().int().min(1).optional(),
+});
+
+export const PARTNERSHIP_TYPES = [
+  "college",
+  "startup",
+  "company",
+  "mentor",
+  "sponsor",
+  "demo",
+  "contact",
+] as const;
+
+export const PARTNERSHIP_STAGES = [
+  "new",
+  "contacted",
+  "discovery_call",
+  "pilot_proposed",
+  "active_partner",
+  "declined",
+] as const;
+
+export const PartnershipEnquirySchema = z.object({
+  enquiry_type: z.enum(PARTNERSHIP_TYPES),
+  full_name: z.string().trim().min(2, "Full name must be at least 2 characters.").max(160),
+  email: z.string().trim().email("Enter a valid email address.").toLowerCase(),
+  organisation_name: z.string().trim().max(200).optional().default(""),
+  city: z.string().trim().max(120).optional().default("Bengaluru"),
+  role_title: z.string().trim().max(140).optional().default(""),
+  cohort_or_team_size: z.string().trim().max(80).optional().default(""),
+  target_timeline: z.string().trim().max(80).optional().default(""),
+  source_channel: z.string().trim().max(80).optional().default("website"),
+  message: z.string().trim().min(12, "Please share at least 12 characters.").max(3000),
+  consent_accepted: z.boolean().refine((v) => v === true, {
+    message: "Please consent to Career Ecosystem contacting you about this enquiry.",
+  }),
+});
+
+export const ContactEnquirySchema = z.object({
+  name: z.string().trim().min(2, "Enter your full name.").max(160),
+  email: z.string().trim().email("Enter a valid email address.").toLowerCase(),
+  organisation: z.string().trim().max(200).optional().default(""),
+  topic: z.string().trim().max(60).optional().default("general"),
+  city: z.string().trim().max(120).optional().default("Bengaluru"),
+  message: z.string().trim().min(12, "Share at least 12 characters.").max(3000),
+});
+
+export const PartnershipUpdateSchema = z.object({
+  id: z.string().trim().min(2).max(120),
+  stage: z.enum(PARTNERSHIP_STAGES).optional(),
+  owner_email: z.string().trim().max(200).optional(),
+  crm_notes: z.string().trim().max(3000).optional(),
+});

@@ -2,6 +2,7 @@ import { metric } from "@vercel/functions";
 import { NextResponse } from "next/server";
 import { computeSkillGap } from "@/components/dashboard/SkillGapHelper";
 import { requireRole } from "@/lib/server/auth";
+import { paginateArray, parsePaginationParams } from "@/lib/server/security";
 import { loadServerDb, persistServerDb } from "@/lib/server/store";
 import {
   ApplicationCreateSchema,
@@ -16,10 +17,13 @@ export async function GET(req: Request) {
   const db = loadServerDb();
   const { user } = auth;
 
+  const { page, limit } = parsePaginationParams(req, 50, 100);
+
   if (user.role === "student") {
     const stu = db.students.find((s) => s.user_id === user.id);
     const list = stu ? db.applications.filter((a) => a.student_id === stu.id) : [];
-    return NextResponse.json({ applications: list });
+    const paged = paginateArray(list, page, limit);
+    return NextResponse.json({ applications: paged.items, pagination: paged.pagination });
   }
 
   if (user.role === "company") {
@@ -34,10 +38,12 @@ export async function GET(req: Request) {
         compOppIds.has(a.opportunity_id) ||
         (comp && a.company_name === comp.company_name)
     );
-    return NextResponse.json({ applications: list });
+    const paged = paginateArray(list, page, limit);
+    return NextResponse.json({ applications: paged.items, pagination: paged.pagination });
   }
 
-  return NextResponse.json({ applications: db.applications });
+  const paged = paginateArray(db.applications, page, limit);
+  return NextResponse.json({ applications: paged.items, pagination: paged.pagination });
 }
 
 export async function POST(req: Request) {

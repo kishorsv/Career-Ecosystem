@@ -11,6 +11,19 @@ interface BucketEntry {
 }
 
 const buckets = new Map<string, BucketEntry>();
+const MAX_BUCKETS = 2000;
+
+function pruneExpiredBuckets(now: number, windowMs: number): void {
+  const cutoff = now - windowMs;
+  for (const [key, entry] of buckets.entries()) {
+    const fresh = entry.timestamps.filter((t) => t > cutoff);
+    if (fresh.length === 0) {
+      buckets.delete(key);
+    } else {
+      buckets.set(key, { timestamps: fresh });
+    }
+  }
+}
 
 export function checkRateLimit(
   key: string,
@@ -18,6 +31,9 @@ export function checkRateLimit(
   windowMs = 60_000
 ): RateLimitResult {
   const now = Date.now();
+  if (buckets.size > MAX_BUCKETS) {
+    pruneExpiredBuckets(now, windowMs);
+  }
   const windowStart = now - windowMs;
   const entry = buckets.get(key) || { timestamps: [] };
   const valid = entry.timestamps.filter((t) => t > windowStart);
