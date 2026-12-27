@@ -4,6 +4,8 @@ frontend/.next/
 frontend/out/
 frontend/shots/
 frontend/.taste-skill/
+frontend/.ce-data/
+frontend/.ce-uploads/
 frontend/*.tsbuildinfo
 *.tsbuildinfo
 backend/.venv/

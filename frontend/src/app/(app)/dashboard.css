@@ -20,14 +20,38 @@ html[data-theme="dark"] .ce-app-root {
 
 /* Ensure kit system.css rules don't constrain dashboard containers */
 .ce-app-root .ce-card {
-  border-radius: 12px;
+  border-radius: 14px;
   border: 1px solid rgb(31 48 56 / 0.12);
   background: #ffffff;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.03);
 }
 
 html[data-theme="dark"] .ce-app-root .ce-card {
   border-color: rgb(255 255 255 / 0.12);
   background: #161f25;
+}
+
+.ce-app-root .ce-input-ctrl {
+  width: 100%;
+  border-radius: 9px;
+  border: 1px solid rgb(31 48 56 / 0.18);
+  background: #ffffff;
+  padding: 0.52rem 0.78rem;
+  font-size: 0.875rem;
+  color: inherit;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ce-app-root .ce-input-ctrl:focus {
+  border-color: #0d7480;
+  box-shadow: 0 0 0 3px rgb(13 116 128 / 0.15);
+}
+
+html[data-theme="dark"] .ce-app-root .ce-input-ctrl {
+  border-color: rgb(255 255 255 / 0.18);
+  background: #0f161b;
+  color: #edf2f5;
 }
 
 .ce-app-root h1,

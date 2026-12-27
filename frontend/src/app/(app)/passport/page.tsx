@@ -25,12 +25,17 @@ function PassportViewerInner() {
   useEffect(() => {
     let active = true;
     const load = async () => {
-      const remote = await apiRequest<StudentProfile>(
-        `/api/students/passport/${encodeURIComponent(slug)}`
+      const remote = await apiRequest<{ passport: StudentProfile }>(
+        `/api/passport/${encodeURIComponent(slug)}`
       );
       if (!active) return;
-      if (remote.data) {
-        setProfile(remote.data);
+      if (remote.data?.passport) {
+        setProfile(remote.data.passport);
+        setLoading(false);
+        return;
+      }
+      if (remote.status === 403) {
+        setProfile(null);
         setLoading(false);
         return;
       }
@@ -285,6 +290,81 @@ function PassportViewerInner() {
           </div>
         </div>
       )}
+
+      {/* Certificates & Team Contributions from Live Server / Extended Record */}
+      {(() => {
+        const ext = profile as typeof profile & {
+          certificates?: {
+            id: string;
+            title: string;
+            issuer: string;
+            issued_on: string;
+            credential_code: string;
+          }[];
+          team_contributions?: {
+            team_id: string;
+            team_name: string;
+            project_title: string;
+            role_in_team: string;
+            completed_tasks: number;
+            peer_feedback_count: number;
+          }[];
+        };
+        return (
+          <>
+            {ext.certificates && ext.certificates.length > 0 && (
+              <div className="ce-card mt-6 p-6">
+                <h2 className="flex items-center gap-2 text-lg font-medium">
+                  <Award className="h-4 w-4 text-[#0d7480]" />
+                  Verified Certificates &amp; Credentials
+                </h2>
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  {ext.certificates.map((cert) => (
+                    <div
+                      key={cert.id}
+                      className="rounded-xl border border-current/10 p-4"
+                    >
+                      <div className="text-sm font-medium">{cert.title}</div>
+                      <div className="mt-1 text-xs opacity-75">
+                        {cert.issuer} &middot; Issued {cert.issued_on}
+                      </div>
+                      <div className="mt-2 font-mono text-[11px] opacity-60">
+                        Credential ID: {cert.credential_code}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {ext.team_contributions && ext.team_contributions.length > 0 && (
+              <div className="ce-card mt-6 p-6">
+                <h2 className="flex items-center gap-2 text-lg font-medium">
+                  <CheckCircle2 className="h-4 w-4 text-[#0d7480]" />
+                  Squad &amp; Team Contributions
+                </h2>
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  {ext.team_contributions.map((tc) => (
+                    <div
+                      key={tc.team_id}
+                      className="rounded-xl border border-current/10 p-4"
+                    >
+                      <div className="text-sm font-medium">{tc.team_name}</div>
+                      <div className="mt-1 text-xs opacity-75">
+                        {tc.project_title} &middot; Role: {tc.role_in_team}
+                      </div>
+                      <div className="mt-2 text-xs opacity-70">
+                        {tc.completed_tasks} completed milestones &middot;{" "}
+                        {tc.peer_feedback_count} peer rubric reviews
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </>
+        );
+      })()}
     </div>
   );
 }

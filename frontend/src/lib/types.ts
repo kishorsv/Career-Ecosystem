@@ -104,6 +104,7 @@ export interface StudentProfile {
   linkedin_url?: string;
   readiness_score: number;
   passport_public: boolean;
+  career_interests?: string[];
   privacy_settings: {
     show_email: boolean;
     show_cgpa: boolean;
@@ -261,6 +262,14 @@ export interface Team {
     done: boolean;
     assignee: string;
   }>;
+  peer_feedback?: Array<{
+    id: string;
+    author_name: string;
+    recipient_name: string;
+    rubric_dimension: string;
+    comment: string;
+    created_at: string;
+  }>;
 }
 
 export interface NotificationItem {
@@ -307,4 +316,104 @@ export interface AuditLog {
   details: string;
   ip_address: string;
   created_at: string;
+}
+
+export interface CertificateItem {
+  id: string;
+  student_id: string;
+  title: string;
+  issuer: string;
+  category: "technical" | "capstone" | "hackathon" | "certification";
+  credential_url: string;
+  issued_date: string;
+  verified: boolean;
+}
+
+export interface CompanyTeamMember {
+  id: string;
+  company_id: string;
+  full_name: string;
+  email: string;
+  title: string;
+  permission: "owner" | "recruiter" | "reviewer";
+  active: boolean;
+}
+
+export interface FacultyMember {
+  id: string;
+  college_id: string;
+  full_name: string;
+  email: string;
+  department: string;
+  designation: string;
+  endorsements_issued: number;
+  active: boolean;
+}
+
+export interface CollegePartnership {
+  id: string;
+  college_id: string;
+  company_name: string;
+  industry: string;
+  mou_status: "active" | "in_discussion" | "pending";
+  open_roles_count: number;
+  students_hired: number;
+  coordinator: string;
+  updated_at: string;
+}
+
+export interface ModerationReport {
+  id: string;
+  reporter_email: string;
+  target_type: "opportunity" | "project" | "user" | "review";
+  target_id: string;
+  target_label: string;
+  reason: string;
+  severity: "low" | "medium" | "high";
+  status: "open" | "resolved" | "dismissed";
+  resolution_note?: string;
+  created_at: string;
+}
+
+export interface PlatformConfig {
+  pilot_region: string;
+  min_age_years: number;
+  max_upload_mb: number;
+  rate_limit_rpm: number;
+  require_org_verification: boolean;
+  allow_public_passports: boolean;
+  maintenance_notice: string;
+}
+
+export interface ReadinessDimension {
+  key: string;
+  label: string;
+  score: number;
+  weightPct: number;
+  evidenceSummary: string;
+  formulaNote: string;
+}
+
+export interface IndustryReadinessBreakdown {
+  overallScore: number;
+  jobReadyClaimed: boolean;
+  readinessLabel: string;
+  transparencyNote: string;
+  dimensions: ReadinessDimension[];
+}
+
+export interface AiMentorResult {
+  mode: string;
+  targetRole: string;
+  source: "ai_model" | "deterministic_fallback";
+  aiGeneratedLabel: string;
+  disclaimer: string;
+  verifiedPassportFacts: string[];
+  recommendations: Array<{
+    category: "Career Path" | "Learning Resource" | "Project Build" | "Interview Prep" | "Skill Requirement";
+    title: string;
+    detail: string;
+    aiGenerated: true;
+  }>;
+  nextAction: string;
 }

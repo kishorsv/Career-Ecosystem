@@ -4,7 +4,12 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState, type FormEvent } from "react";
 import { Info, UserCheck } from "lucide-react";
-import { apiRequest, getDashboardPath, setStoredSession } from "@/lib/api";
+import {
+  apiRequest,
+  createDemoSession,
+  getDashboardPath,
+  setStoredSession,
+} from "@/lib/api";
 import type { AuthSession, UserRole } from "@/lib/types";
 
 function RegisterFormInner() {
@@ -75,12 +80,20 @@ function RegisterFormInner() {
 
     if (!res.fromBackend) {
       setBackendNotice(
-        `Client validation passed for ${role} registration (${email.trim()}). Backend database persistence and real account creation activate once the FastAPI & PostgreSQL API (Stages 6–7) is connected.`
+        `Client validation passed for ${role} registration (${email.trim()}). Backend database persistence and real account creation activate once the FastAPI & PostgreSQL API (Stages 6–7) is connected. You can launch the ${role} demo workspace below using your selected role.`
       );
       return;
     }
 
     setErrors({ form: res.error || "Registration failed." });
+  };
+
+  const launchDemoRoleWorkspace = (selectedRole: UserRole) => {
+    createDemoSession(selectedRole, {
+      full_name: fullName.trim() || undefined,
+      email: email.trim() || undefined,
+    });
+    router.push(getDashboardPath(selectedRole));
   };
 
   return (
@@ -267,9 +280,16 @@ function RegisterFormInner() {
         {backendNotice && (
           <div className="ce-success-msg" role="status">
             <strong style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
-              <Info style={{ width: 15, height: 15 }} /> Form Validated (Backend Pending)
+              <Info style={{ width: 15, height: 15 }} /> Demo Registration Ready (No Live Auth)
             </strong>
-            <p style={{ margin: "6px 0 0" }}>{backendNotice}</p>
+            <p style={{ margin: "6px 0 10px" }}>{backendNotice}</p>
+            <button
+              type="button"
+              className="btn btn--primary"
+              onClick={() => launchDemoRoleWorkspace(role)}
+            >
+              Open {role.charAt(0).toUpperCase() + role.slice(1)} Demo Dashboard
+            </button>
           </div>
         )}
 
@@ -286,6 +306,41 @@ function RegisterFormInner() {
           </Link>
         </div>
       </form>
+    </div>
+  );
+}
+
+function DemoRoleLauncher() {
+  const router = useRouter();
+  const enter = (r: UserRole) => {
+    createDemoSession(r);
+    router.push(getDashboardPath(r));
+  };
+  return (
+    <div className="ce-auth-panel ce-stack-3">
+      <p className="t-label muted">
+        Demo Role Selection (Sample Data — No Live Auth)
+      </p>
+      <div className="ce-role-grid">
+        {(
+          [
+            { id: "student", title: "Student Dashboard", sub: "Work Proof Passport & jobs" },
+            { id: "company", title: "Company Dashboard", sub: "Post briefs & hire talent" },
+            { id: "college", title: "College Dashboard", sub: "Cohorts & placements" },
+            { id: "admin", title: "Admin Dashboard", sub: "Verifications & audit logs" },
+          ] as const
+        ).map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className="ce-role-btn"
+            onClick={() => enter(item.id)}
+          >
+            <strong>{item.title}</strong>
+            <span>{item.sub}</span>
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -312,6 +367,7 @@ export default function RegisterPage() {
                   <li>Organisations undergo domain and ID verification</li>
                   <li>Strict per-item sharing controls and consent tracking</li>
                 </ul>
+                <DemoRoleLauncher />
               </div>
               <div className="span-6 start-7">
                 <Suspense
