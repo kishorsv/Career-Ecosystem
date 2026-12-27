@@ -11,10 +11,12 @@ export function PublicKitBridge() {
 
     const mountPublicKit = async () => {
       try {
-        // Load & initialize system.js safely AFTER React hydration completes
+        // Load & initialize system.js safely once AFTER React hydration completes
+        const win = window as unknown as { __ceSystemBound?: boolean };
         // @ts-expect-error runtime kit module served from /assets
         const sys = await import(/* webpackIgnore: true */ "/assets/system.js");
-        if (!cancelled) {
+        if (!cancelled && !win.__ceSystemBound) {
+          win.__ceSystemBound = true;
           sys.default?.init?.();
         }
       } catch {
@@ -72,7 +74,7 @@ export function PublicKitBridge() {
       }
     };
 
-    const timer = setTimeout(mountPublicKit, 20);
+    const timer = setTimeout(mountPublicKit, 150);
     return () => {
       cancelled = true;
       clearTimeout(timer);

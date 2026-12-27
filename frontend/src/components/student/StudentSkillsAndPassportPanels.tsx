@@ -86,8 +86,8 @@ export function StudentOverviewPanel({
   }));
 
   return (
-    <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="space-y-5">
+      <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Industry Readiness"
           value={`${student.readiness_score}%`}

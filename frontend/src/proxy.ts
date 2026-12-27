@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { DEMO_COOKIE_NAME, SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/server/auth";
 
 export const config = {
-  matcher: ["/dashboard/:path*"],
+  matcher: ["/dashboard/:path*", "/career-twin", "/career-twin/:path*"],
 };
 
 function getRoleFromDashboardPath(pathname: string): string | null {
@@ -19,17 +19,24 @@ function getRoleFromDashboardPath(pathname: string): string | null {
  */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  if (!pathname.startsWith("/dashboard")) {
+  const isDashboard = pathname.startsWith("/dashboard");
+  const isCareerTwin = pathname === "/career-twin" || pathname.startsWith("/career-twin/");
+  if (!isDashboard && !isCareerTwin) {
     return NextResponse.next();
   }
 
-  const targetRole = getRoleFromDashboardPath(pathname);
+  const targetRole = isDashboard ? getRoleFromDashboardPath(pathname) : "student";
   const rawSession = request.cookies.get(SESSION_COOKIE_NAME)?.value;
   const session = verifySessionToken(rawSession);
 
   // If authenticated via signed server cookie, strictly enforce role boundary
   if (session) {
-    if (targetRole && targetRole !== session.role && session.role !== "admin") {
+    if (isCareerTwin && session.role !== "student" && session.role !== "admin") {
+      return NextResponse.redirect(
+        new URL(`/dashboard/${session.role}`, request.url)
+      );
+    }
+    if (isDashboard && targetRole && targetRole !== session.role && session.role !== "admin") {
       return NextResponse.redirect(
         new URL(`/dashboard/${session.role}`, request.url)
       );

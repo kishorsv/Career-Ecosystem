@@ -11,6 +11,8 @@ import {
   LogOut,
   Menu,
   Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
   Search,
   Settings,
   Shield,
@@ -35,6 +37,7 @@ export interface NavItem {
   label: string;
   icon: ReactNode;
   badge?: number;
+  href?: string;
 }
 
 interface DashboardShellProps {
@@ -77,6 +80,7 @@ export function DashboardShell({
   const [user, setUser] = useState<User | null>(null);
   const [liveSession, setLiveSession] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -116,8 +120,19 @@ export function DashboardShell({
         setProfileOpen(false);
       }
     };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMobileOpen(false);
+        setNotifOpen(false);
+        setProfileOpen(false);
+      }
+    };
     document.addEventListener("mousedown", onOutside);
-    return () => document.removeEventListener("mousedown", onOutside);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onOutside);
+      document.removeEventListener("keydown", onKeyDown);
+    };
   }, []);
 
   const toggleTheme = () => {
@@ -151,133 +166,249 @@ export function DashboardShell({
   const hasNotifTab = navItems.some((item) => item.id === notificationsTabId);
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen overflow-x-clip">
       <a href="#main-content" className="ce-skip-link">
         Skip to main content
       </a>
-      {/* Desktop Sidebar — strictly role-scoped navigation */}
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-current/10 bg-white dark:bg-[#141c21] lg:flex">
-        <div className="flex h-16 items-center gap-2.5 border-b border-current/10 px-5">
-          <Link href="/" className="flex items-center gap-2.5 font-semibold text-base">
+
+      {/* Fixed-Width Collapsible Dark Sidebar (#111B22) */}
+      <aside
+        className={`ce-sidebar hidden shrink-0 flex-col transition-[width] duration-200 lg:sticky lg:top-0 lg:flex lg:h-screen ${
+          collapsed ? "w-[74px]" : "w-64"
+        }`}
+      >
+        <div
+          className={`flex h-16 shrink-0 items-center border-b border-[var(--ce-sidebar-border)] ${
+            collapsed ? "justify-center px-2" : "justify-between px-4"
+          }`}
+        >
+          <Link
+            href="/"
+            className="ce-sidebar-brand flex min-w-0 items-center gap-2.5"
+            aria-label="Career Ecosystem Home"
+          >
             <span
-              className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#0d7480] text-xs font-bold text-white"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#087f8c] text-xs font-bold text-white"
               aria-hidden="true"
             >
               CE
             </span>
-            <span>Career Ecosystem</span>
+            {!collapsed && <span className="truncate">Career Ecosystem</span>}
           </Link>
+          {!collapsed && (
+            <button
+              type="button"
+              onClick={() => setCollapsed(true)}
+              aria-label="Collapse sidebar"
+              title="Collapse sidebar"
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[#a5b4c0] transition hover:bg-[#243640] hover:text-white"
+            >
+              <PanelLeftClose className="h-4 w-4" />
+            </button>
+          )}
         </div>
 
-        <div className="flex-1 overflow-y-auto px-3 py-4">
-          <div className="mb-2.5 px-3 text-[11px] font-semibold uppercase tracking-wider opacity-55">
-            {title}
-          </div>
+        <div className="flex-1 overflow-y-auto px-3 py-3.5">
+          {collapsed ? (
+            <div className="mb-2 flex justify-center">
+              <button
+                type="button"
+                onClick={() => setCollapsed(false)}
+                aria-label="Expand sidebar"
+                title="Expand sidebar"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#a5b4c0] transition hover:bg-[#243640] hover:text-white"
+              >
+                <PanelLeftOpen className="h-4 w-4" />
+              </button>
+            </div>
+          ) : (
+            <div className="ce-sidebar-section-label mb-2 px-2.5">{title}</div>
+          )}
+
           <nav className="space-y-1" aria-label={`${title} navigation`}>
             {navItems.map((item) => {
               const active = activeTab === item.id;
+              const inner = (
+                <>
+                  <span
+                    className={`flex min-w-0 items-center ${
+                      collapsed ? "justify-center" : "gap-2.5"
+                    }`}
+                  >
+                    <span className="ce-nav-icon flex items-center justify-center">
+                      {item.icon}
+                    </span>
+                    {!collapsed && <span className="truncate">{item.label}</span>}
+                  </span>
+                  {!collapsed && typeof item.badge === "number" && item.badge > 0 && (
+                    <span className="ce-nav-badge">{item.badge}</span>
+                  )}
+                </>
+              );
+              const classes = `ce-nav-item ${active ? "is-active" : ""} ${
+                collapsed ? "justify-center px-0" : ""
+              }`;
+              if (item.href) {
+                return (
+                  <Link
+                    key={item.id}
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    aria-label={collapsed ? item.label : undefined}
+                    title={collapsed ? item.label : undefined}
+                    className={classes}
+                  >
+                    {inner}
+                  </Link>
+                );
+              }
               return (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => onTabChange(item.id)}
                   aria-current={active ? "page" : undefined}
-                  className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium transition ${
-                    active
-                      ? "bg-[#0d7480] text-white shadow-xs"
-                      : "hover:bg-black/5 dark:hover:bg-white/5"
-                  }`}
+                  aria-label={collapsed ? item.label : undefined}
+                  title={collapsed ? item.label : undefined}
+                  className={classes}
                 >
-                  <span className="flex min-w-0 items-center gap-2.5">
-                    <span className="shrink-0">{item.icon}</span>
-                    <span className="truncate">{item.label}</span>
-                  </span>
-                  {typeof item.badge === "number" && item.badge > 0 && (
-                    <span
-                      className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
-                        active
-                          ? "bg-white/20 text-white"
-                          : "bg-[#0d7480]/12 text-[#0d7480] dark:text-[#6fd8e4]"
-                      }`}
-                    >
-                      {item.badge}
-                    </span>
-                  )}
+                  {inner}
                 </button>
               );
             })}
           </nav>
         </div>
 
-        <div className="border-t border-current/10 p-4 text-xs">
-          <div className="font-semibold">{user?.full_name || "Pilot User"}</div>
-          <div className="truncate opacity-65">{user?.email || ""}</div>
-          <div className="mt-2.5 flex items-center justify-between">
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#0d7480]/10 px-2 py-0.5 text-[11px] font-medium capitalize text-[#0d7480] dark:text-[#6fd8e4]">
-              <Shield className="h-3 w-3" /> {role}
-            </span>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="inline-flex items-center gap-1 opacity-70 hover:opacity-100"
-            >
-              <LogOut className="h-3.5 w-3.5" /> Sign out
-            </button>
-          </div>
+        <div className="ce-sidebar-footer shrink-0 p-3.5">
+          {collapsed ? (
+            <div className="flex flex-col items-center gap-2">
+              <span
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#087f8c] text-xs font-semibold text-white"
+                title={user?.full_name || "Pilot User"}
+              >
+                {(user?.full_name || "P").slice(0, 1).toUpperCase()}
+              </span>
+              <button
+                type="button"
+                onClick={handleLogout}
+                aria-label="Sign out"
+                title="Sign out"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#a5b4c0] hover:bg-[#243640] hover:text-white"
+              >
+                <LogOut className="h-4 w-4" />
+              </button>
+            </div>
+          ) : (
+            <>
+              <div className="truncate text-[13px] font-semibold text-[#e5edf3]">
+                {user?.full_name || "Pilot User"}
+              </div>
+              <div className="ce-sidebar-muted truncate text-xs">
+                {user?.email || ""}
+              </div>
+              <div className="mt-2.5 flex items-center justify-between gap-2">
+                <span className="ce-sidebar-role-pill">
+                  <Shield className="h-3 w-3" /> {role}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="ce-sidebar-signout"
+                >
+                  <LogOut className="h-3.5 w-3.5" /> Sign out
+                </button>
+              </div>
+            </>
+          )}
         </div>
       </aside>
 
-      {/* Mobile Drawer */}
+      {/* Mobile & Tablet Slide-Out Dark Navigation Drawer */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
+        <div
+          className="fixed inset-0 z-50 flex lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${title} menu`}
+        >
           <div
-            className="fixed inset-0 bg-black/50"
+            className="fixed inset-0 bg-black/60 backdrop-blur-[1px]"
             onClick={() => setMobileOpen(false)}
           />
-          <div className="relative z-10 flex w-72 flex-col bg-white p-4 dark:bg-[#141c21]">
-            <div className="flex items-center justify-between border-b border-current/10 pb-3">
-              <span className="font-semibold">{title}</span>
+          <div className="ce-sidebar relative z-10 flex w-72 max-w-[85vw] flex-col p-4">
+            <div className="flex items-center justify-between border-b border-[var(--ce-sidebar-border)] pb-3">
+              <Link
+                href="/"
+                className="ce-sidebar-brand flex items-center gap-2"
+                onClick={() => setMobileOpen(false)}
+              >
+                <span
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[#087f8c] text-xs font-bold text-white"
+                  aria-hidden="true"
+                >
+                  CE
+                </span>
+                <span>{title}</span>
+              </Link>
               <button
                 type="button"
                 aria-label="Close menu"
                 onClick={() => setMobileOpen(false)}
-                className="rounded-lg p-1.5"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#e5edf3] hover:bg-[#243640]"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <nav className="mt-3 flex-1 space-y-1 overflow-y-auto">
-              {navItems.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => {
-                    onTabChange(item.id);
-                    setMobileOpen(false);
-                  }}
-                  className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium ${
-                    activeTab === item.id
-                      ? "bg-[#0d7480] text-white"
-                      : "hover:bg-black/5 dark:hover:bg-white/5"
-                  }`}
-                >
-                  <span className="flex items-center gap-2.5">
-                    {item.icon}
-                    <span>{item.label}</span>
-                  </span>
-                  {typeof item.badge === "number" && item.badge > 0 && (
-                    <span className="rounded-full bg-current/15 px-1.5 py-0.5 text-[10px]">
-                      {item.badge}
+            <nav className="mt-3 flex-1 space-y-1 overflow-y-auto" aria-label={`${title} mobile navigation`}>
+              {navItems.map((item) => {
+                const active = activeTab === item.id;
+                const inner = (
+                  <>
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <span className="ce-nav-icon flex items-center justify-center">
+                        {item.icon}
+                      </span>
+                      <span className="truncate">{item.label}</span>
                     </span>
-                  )}
-                </button>
-              ))}
+                    {typeof item.badge === "number" && item.badge > 0 && (
+                      <span className="ce-nav-badge">{item.badge}</span>
+                    )}
+                  </>
+                );
+                if (item.href) {
+                  return (
+                    <Link
+                      key={item.id}
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      onClick={() => setMobileOpen(false)}
+                      className={`ce-nav-item ${active ? "is-active" : ""}`}
+                    >
+                      {inner}
+                    </Link>
+                  );
+                }
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-current={active ? "page" : undefined}
+                    onClick={() => {
+                      onTabChange(item.id);
+                      setMobileOpen(false);
+                    }}
+                    className={`ce-nav-item ${active ? "is-active" : ""}`}
+                  >
+                    {inner}
+                  </button>
+                );
+              })}
             </nav>
-            <div className="mt-3 border-t border-current/10 pt-3">
+            <div className="mt-3 border-t border-[var(--ce-sidebar-border)] pt-3">
               <button
                 type="button"
                 onClick={handleLogout}
-                className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-current/20 py-2 text-xs font-medium"
+                className="ce-header-icon-btn w-full gap-2 text-xs font-medium"
               >
                 <LogOut className="h-3.5 w-3.5" /> Sign out
               </button>
@@ -286,43 +417,48 @@ export function DashboardShell({
         </div>
       )}
 
-      {/* Main Content */}
+      {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Top Navigation Bar */}
-        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-current/10 bg-white/95 px-4 backdrop-blur dark:bg-[#141c21]/95 sm:px-6">
+        {/* Consistent High-Contrast Dark Header (#111B22) */}
+        <header className="ce-header sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation"
-              className="rounded-lg border border-current/15 p-2 lg:hidden"
+              className="ce-header-icon-btn lg:hidden"
             >
               <Menu className="h-4 w-4" />
             </button>
-            <div className="hidden min-w-0 sm:block">
-              <div className="truncate text-sm font-semibold leading-tight">{title}</div>
-              <div className="truncate text-xs opacity-65">{subtitle}</div>
+            <div className="hidden min-w-0 lg:block">
+              <div className="ce-header-title truncate">{title}</div>
+              <div className="ce-header-subtitle truncate max-w-[260px] xl:max-w-none">
+                {subtitle}
+              </div>
             </div>
           </div>
 
-          {/* Search input */}
+          {/* Search input — aligned vertically & responsive */}
           {onSearchChange && (
-            <div className="relative max-w-sm flex-1">
-              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 opacity-45" />
+            <div className="relative hidden min-w-0 max-w-md flex-1 sm:block">
+              <Search
+                className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#a5b4c0]"
+                aria-hidden="true"
+              />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder={searchPlaceholder}
                 aria-label={searchPlaceholder}
-                className="ce-input-ctrl pl-9 pr-8"
+                className="ce-header-search"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => onSearchChange("")}
                   aria-label="Clear search"
-                  className="absolute top-1/2 right-2.5 -translate-y-1/2 opacity-55 hover:opacity-100"
+                  className="absolute top-1/2 right-2.5 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded text-[#a5b4c0] hover:text-white"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -330,32 +466,39 @@ export function DashboardShell({
             </div>
           )}
 
-          {/* Top-right controls: Theme, Notifications, Profile Menu */}
-          <div className="flex items-center gap-2">
+          {/* Header Controls */}
+          <div className="flex shrink-0 items-center gap-2">
             <span
-              className={`hidden rounded-full border px-2.5 py-1 text-[11px] font-medium xl:inline-flex ${
+              className={`hidden items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold xl:inline-flex ${
                 liveSession
-                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                  : "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300"
+                  ? "border-emerald-400/40 bg-emerald-500/15 text-emerald-200"
+                  : "border-amber-400/40 bg-amber-500/15 text-amber-200"
               }`}
             >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  liveSession ? "bg-emerald-300" : "bg-amber-300"
+                }`}
+                aria-hidden="true"
+              />
               {liveSession ? "Server API Session" : "Demo Workspace"}
             </span>
 
             <button
               type="button"
               onClick={toggleTheme}
-              aria-label="Toggle light and dark theme"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-current/15 hover:bg-black/5 dark:hover:bg-white/5"
+              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+              title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+              className="ce-header-icon-btn"
             >
               {theme === "dark" ? (
-                <Sun className="h-4 w-4" />
+                <Sun className="h-4 w-4 text-amber-300" />
               ) : (
-                <Moon className="h-4 w-4" />
+                <Moon className="h-4 w-4 text-[#e5edf3]" />
               )}
             </button>
 
-            {/* Notifications popover */}
+            {/* Notifications Popover */}
             <div className="relative" ref={notifRef}>
               <button
                 type="button"
@@ -365,19 +508,19 @@ export function DashboardShell({
                 }}
                 aria-label="Notifications"
                 aria-expanded={notifOpen}
-                className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-current/15 hover:bg-black/5 dark:hover:bg-white/5"
+                className="ce-header-icon-btn relative"
               >
-                <Bell className="h-4 w-4" />
+                <Bell className="h-4 w-4 text-[#e5edf3]" />
                 {unreadCount > 0 && (
-                  <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#0d7480] px-1 text-[10px] font-bold text-white">
+                  <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#087f8c] px-1 text-[10px] font-bold text-white ring-2 ring-[#111b22]">
                     {unreadCount}
                   </span>
                 )}
               </button>
 
               {notifOpen && (
-                <div className="absolute right-0 mt-2 w-80 rounded-xl border border-current/15 bg-white p-3 shadow-xl dark:bg-[#161f25]">
-                  <div className="mb-2 flex items-center justify-between border-b border-current/10 pb-2">
+                <div className="ce-popover absolute right-0 mt-2 w-80 max-w-[90vw] p-3">
+                  <div className="mb-2 flex items-center justify-between border-b border-[var(--ce-divider)] pb-2">
                     <span className="text-xs font-semibold">
                       Notifications ({unreadCount} unread)
                     </span>
@@ -385,7 +528,7 @@ export function DashboardShell({
                       <button
                         type="button"
                         onClick={onMarkAllRead}
-                        className="text-[11px] font-medium text-[#0d7480] hover:underline"
+                        className="text-[11px] font-semibold text-[#087f8c] hover:underline dark:text-[#6edbe6]"
                       >
                         Mark all read
                       </button>
@@ -393,7 +536,7 @@ export function DashboardShell({
                   </div>
                   <div className="max-h-64 space-y-2 overflow-y-auto">
                     {notifications.length === 0 ? (
-                      <p className="py-4 text-center text-xs opacity-60">
+                      <p className="py-4 text-center text-xs text-[var(--ce-ink-secondary)]">
                         No notifications in this workspace.
                       </p>
                     ) : (
@@ -402,12 +545,12 @@ export function DashboardShell({
                           key={item.id}
                           className={`rounded-lg border p-2.5 text-xs ${
                             item.is_read
-                              ? "border-current/10 opacity-75"
-                              : "border-[#0d7480]/30 bg-[#0d7480]/6"
+                              ? "border-[var(--ce-divider)]"
+                              : "border-[#087f8c]/40 bg-[#087f8c]/10"
                           }`}
                         >
-                          <div className="font-medium">{item.title}</div>
-                          <p className="mt-0.5 line-clamp-2 opacity-75">
+                          <div className="font-semibold">{item.title}</div>
+                          <p className="mt-0.5 line-clamp-2 text-[var(--ce-ink-secondary)]">
                             {item.message}
                           </p>
                         </div>
@@ -421,7 +564,7 @@ export function DashboardShell({
                         onTabChange(notificationsTabId);
                         setNotifOpen(false);
                       }}
-                      className="mt-2.5 w-full rounded-lg bg-[#0d7480]/10 py-1.5 text-xs font-medium text-[#0d7480] hover:bg-[#0d7480]/20"
+                      className="mt-2.5 w-full rounded-lg bg-[#087f8c]/12 py-1.5 text-xs font-semibold text-[#06606a] hover:bg-[#087f8c]/20 dark:text-[#6edbe6]"
                     >
                       Open all notifications
                     </button>
@@ -430,7 +573,7 @@ export function DashboardShell({
               )}
             </div>
 
-            {/* Profile menu */}
+            {/* Profile Menu */}
             <div className="relative" ref={profileRef}>
               <button
                 type="button"
@@ -440,23 +583,25 @@ export function DashboardShell({
                 }}
                 aria-label="Profile menu"
                 aria-expanded={profileOpen}
-                className="inline-flex items-center gap-2 rounded-lg border border-current/15 px-2.5 py-1.5 text-xs font-medium hover:bg-black/5 dark:hover:bg-white/5"
+                className="ce-profile-trigger"
               >
-                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#0d7480] text-[11px] font-semibold text-white">
+                <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#087f8c] text-[11px] font-bold text-white">
                   {(user?.full_name || "P").slice(0, 1).toUpperCase()}
                 </span>
-                <span className="hidden max-w-28 truncate md:inline">
+                <span className="hidden max-w-28 truncate text-[#e5edf3] md:inline">
                   {user?.full_name || "Pilot User"}
                 </span>
-                <ChevronDown className="h-3.5 w-3.5 opacity-60" />
+                <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[#a5b4c0]" />
               </button>
 
               {profileOpen && (
-                <div className="absolute right-0 mt-2 w-64 rounded-xl border border-current/15 bg-white p-2.5 text-xs shadow-xl dark:bg-[#161f25]">
-                  <div className="border-b border-current/10 px-2 pb-2.5">
+                <div className="ce-popover absolute right-0 mt-2 w-64 max-w-[90vw] p-2.5 text-xs">
+                  <div className="border-b border-[var(--ce-divider)] px-2 pb-2.5">
                     <div className="font-semibold">{user?.full_name}</div>
-                    <div className="truncate opacity-65">{user?.email}</div>
-                    <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-[#0d7480]/12 px-2 py-0.5 text-[10px] font-semibold capitalize text-[#0d7480]">
+                    <div className="truncate text-[var(--ce-ink-secondary)]">
+                      {user?.email}
+                    </div>
+                    <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-[#087f8c]/12 px-2 py-0.5 text-[10px] font-semibold capitalize text-[#06606a] dark:text-[#6edbe6]">
                       {role} role
                     </span>
                   </div>
@@ -469,7 +614,7 @@ export function DashboardShell({
                           onTabChange(profileTabId);
                           setProfileOpen(false);
                         }}
-                        className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 hover:bg-black/5 dark:hover:bg-white/5"
+                        className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 hover:bg-[var(--ce-surface-subtle)]"
                       >
                         <UserIcon className="h-3.5 w-3.5" /> Profile details
                       </button>
@@ -481,7 +626,7 @@ export function DashboardShell({
                           onTabChange(settingsTabId);
                           setProfileOpen(false);
                         }}
-                        className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 hover:bg-black/5 dark:hover:bg-white/5"
+                        className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 hover:bg-[var(--ce-surface-subtle)]"
                       >
                         <Settings className="h-3.5 w-3.5" /> Workspace settings
                       </button>
@@ -490,26 +635,26 @@ export function DashboardShell({
                       <Link
                         href="/passport?slug=aarav-mehta"
                         onClick={() => setProfileOpen(false)}
-                        className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 hover:bg-black/5 dark:hover:bg-white/5"
+                        className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 hover:bg-[var(--ce-surface-subtle)]"
                       >
                         <span className="flex items-center gap-2">
                           <Shield className="h-3.5 w-3.5" /> Public Passport
                         </span>
-                        <ExternalLink className="h-3 w-3 opacity-60" />
+                        <ExternalLink className="h-3 w-3 text-[var(--ce-ink-secondary)]" />
                       </Link>
                     )}
                     <Link
                       href="/"
                       onClick={() => setProfileOpen(false)}
-                      className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 hover:bg-black/5 dark:hover:bg-white/5"
+                      className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 hover:bg-[var(--ce-surface-subtle)]"
                     >
                       <span>Public Website</span>
-                      <ExternalLink className="h-3 w-3 opacity-60" />
+                      <ExternalLink className="h-3 w-3 text-[var(--ce-ink-secondary)]" />
                     </Link>
                   </div>
 
-                  <div className="border-t border-current/10 pt-2">
-                    <div className="px-2 pb-1.5 text-[10px] font-semibold uppercase tracking-wider opacity-55">
+                  <div className="border-t border-[var(--ce-divider)] pt-2">
+                    <div className="px-2 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--ce-ink-secondary)]">
                       Switch Demo Role Preview
                     </div>
                     <div className="grid grid-cols-2 gap-1 px-1">
@@ -521,8 +666,8 @@ export function DashboardShell({
                             onClick={() => switchRolePreview(r)}
                             className={`rounded-md border px-2 py-1 text-[11px] capitalize transition ${
                               role === r
-                                ? "border-[#0d7480] bg-[#0d7480]/12 font-semibold text-[#0d7480]"
-                                : "border-current/15 opacity-80 hover:opacity-100"
+                                ? "border-[#087f8c] bg-[#087f8c]/12 font-semibold text-[#06606a] dark:text-[#6edbe6]"
+                                : "border-[var(--ce-divider)] hover:bg-[var(--ce-surface-subtle)]"
                             }`}
                           >
                             {r}
@@ -532,11 +677,11 @@ export function DashboardShell({
                     </div>
                   </div>
 
-                  <div className="mt-2 border-t border-current/10 pt-1.5">
+                  <div className="mt-2 border-t border-[var(--ce-divider)] pt-1.5">
                     <button
                       type="button"
                       onClick={handleLogout}
-                      className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-rose-600 hover:bg-rose-500/10 dark:text-rose-400"
+                      className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 font-medium text-rose-600 hover:bg-rose-500/10 dark:text-rose-300"
                     >
                       <LogOut className="h-3.5 w-3.5" /> Sign out
                     </button>
@@ -547,23 +692,65 @@ export function DashboardShell({
           </div>
         </header>
 
-        {/* Breadcrumbs */}
-        <nav
-          aria-label="Breadcrumb"
-          className="flex items-center gap-1.5 border-b border-current/10 bg-white/60 px-4 py-2 text-xs opacity-75 dark:bg-[#11171b] sm:px-6"
-        >
-          <Link href="/" className="hover:text-[#0d7480] hover:underline">
-            Career Ecosystem
-          </Link>
-          <ChevronRight className="h-3.5 w-3.5 opacity-55" />
-          <span className="capitalize">{role} Workspace</span>
-          <ChevronRight className="h-3.5 w-3.5 opacity-55" />
-          <span className="font-semibold text-[#0d7480] dark:text-[#6fd8e4]">
-            {activeNav?.label || "Overview"}
-          </span>
-        </nav>
+        {/* Mobile Search Bar (< 640px) — keeps top bar uncluttered and prevents truncation */}
+        {onSearchChange && (
+          <div className="border-b border-[var(--ce-sidebar-border)] bg-[var(--ce-header-bg)] px-4 pb-3 pt-1 sm:hidden">
+            <div className="relative w-full">
+              <Search
+                className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#a5b4c0]"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => onSearchChange(e.target.value)}
+                placeholder={searchPlaceholder}
+                aria-label={searchPlaceholder}
+                className="ce-header-search"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => onSearchChange("")}
+                  aria-label="Clear search"
+                  className="absolute top-1/2 right-2.5 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded text-[#a5b4c0] hover:text-white"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
+        )}
 
-        <main id="main-content" tabIndex={-1} className="flex-1 p-4 outline-none sm:p-6 lg:p-8">
+        {/* Aligned Breadcrumb + Page Title Strip */}
+        <div className="ce-breadcrumb">
+          <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-1 px-4 py-3 sm:px-6 lg:px-8">
+            <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5">
+              <Link
+                href="/"
+                className="font-medium hover:text-[#087f8c] hover:underline dark:hover:text-[#6edbe6]"
+              >
+                Career Ecosystem
+              </Link>
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="capitalize">{role} Workspace</span>
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="font-semibold text-[#087f8c] dark:text-[#6edbe6]">
+                {activeNav?.label || "Overview"}
+              </span>
+            </nav>
+            <div className="flex flex-wrap items-baseline justify-between gap-2 pt-0.5">
+              <h1 className="ce-page-title">{activeNav?.label || title}</h1>
+              <p className="ce-page-subtitle hidden sm:block">{subtitle}</p>
+            </div>
+          </div>
+        </div>
+
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 outline-none sm:px-6 lg:px-8"
+        >
           {children}
         </main>
       </div>

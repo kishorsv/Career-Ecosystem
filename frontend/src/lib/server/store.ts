@@ -34,7 +34,18 @@ import type {
   AuditLog,
   BillingAddon,
   BillingSubscription,
+  CareerAiJob,
+  CareerAiUsageRecord,
+  CareerLearningActivity,
+  CareerPathway,
+  CareerProgressEvent,
+  CareerRecommendation,
+  CareerSimulationRecord,
+  CareerSkillGapRecord,
+  CareerTwinChatMessage,
+  CareerTwinProfile,
   CertificateItem,
+  ExternalDataCacheRecord,
   CollegePartnership,
   CollegeProfile,
   CompanyProfile,
@@ -98,6 +109,17 @@ export interface ServerDatabaseState {
   moderationReports: ModerationReport[];
   auditLogs: AuditLog[];
   platformConfig: PlatformConfig;
+  careerTwinProfiles: CareerTwinProfile[];
+  careerRecommendations: CareerRecommendation[];
+  careerPathways: CareerPathway[];
+  careerSimulationHistory: CareerSimulationRecord[];
+  careerTwinChats: CareerTwinChatMessage[];
+  careerSkillGaps: CareerSkillGapRecord[];
+  careerLearningActivities: CareerLearningActivity[];
+  careerProgressEvents: CareerProgressEvent[];
+  careerAiUsage: CareerAiUsageRecord[];
+  careerAiJobs: CareerAiJob[];
+  externalDataCache: ExternalDataCacheRecord[];
   passwordResetRequests: Array<{
     token: string;
     email: string;
@@ -228,6 +250,17 @@ function buildInitialServerDb(): ServerDatabaseState {
     moderationReports: structuredClone(DEMO_MODERATION_REPORTS),
     auditLogs: structuredClone(DEMO_AUDIT_LOGS),
     platformConfig: structuredClone(DEMO_PLATFORM_CONFIG),
+    careerTwinProfiles: [],
+    careerRecommendations: [],
+    careerPathways: [],
+    careerSimulationHistory: [],
+    careerTwinChats: [],
+    careerSkillGaps: [],
+    careerLearningActivities: [],
+    careerProgressEvents: [],
+    careerAiUsage: [],
+    careerAiJobs: [],
+    externalDataCache: [],
     passwordResetRequests: [],
   };
 }

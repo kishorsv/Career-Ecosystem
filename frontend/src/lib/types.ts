@@ -642,3 +642,378 @@ export interface AiMentorResult {
   }>;
   nextAction: string;
 }
+
+export type CareerRecommendationType =
+  | "pathway"
+  | "skill_gap"
+  | "learning"
+  | "project"
+  | "development";
+
+export type CareerRecommendationConfidence =
+  | "evidence_backed"
+  | "high_alignment"
+  | "moderate_alignment"
+  | "exploratory";
+
+export type CareerRecommendationStatus =
+  | "active"
+  | "saved"
+  | "completed"
+  | "dismissed";
+
+export interface CareerTwinProfile {
+  id: string;
+  user_id: string;
+  career_interests: string[];
+  career_goals: string[];
+  current_profile_summary: string;
+  last_generated_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CareerRecommendation {
+  id: string;
+  user_id: string;
+  recommendation_type: CareerRecommendationType;
+  title: string;
+  description: string;
+  reasoning: string;
+  supporting_evidence: string[];
+  next_action?: string;
+  limitations?: string;
+  confidence_label: CareerRecommendationConfidence;
+  status: CareerRecommendationStatus;
+  source: "ai_model" | "deterministic_fallback";
+  created_at: string;
+}
+
+export interface CareerPathwayMilestone {
+  id: string;
+  title: string;
+  category: "learning" | "project" | "assessment" | "goal";
+  skill_focus: string;
+  description: string;
+  completed: boolean;
+  completed_at?: string | null;
+}
+
+export interface CareerPathway {
+  id: string;
+  user_id: string;
+  career_title: string;
+  required_skills: string[];
+  recommended_projects: Array<{
+    title: string;
+    difficulty: string;
+    outcome: string;
+  }>;
+  milestones: CareerPathwayMilestone[];
+  pathway_status: "explored" | "active" | "paused" | "archived";
+  alignment_pct: number;
+  source: "ai_model" | "deterministic_fallback";
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CareerSimulationPathwayComparison {
+  pathway_id: string;
+  pathway_title: string;
+  coverage_pct: number;
+  verified_coverage_pct: number;
+  matched_skills: string[];
+  missing_skills: string[];
+  suggested_milestones: string[];
+  suggested_projects: string[];
+  learning_focus: string;
+  disclaimer: string;
+}
+
+export interface CareerSimulationRecord {
+  id: string;
+  user_id: string;
+  simulation_name: string;
+  selected_pathway: string;
+  input_snapshot: {
+    skills_count: number;
+    verified_skills_count: number;
+    verified_evidence_count: number;
+    career_interests: string[];
+    career_goals: string[];
+    compared_pathways: string[];
+  };
+  generated_result: {
+    comparisons: CareerSimulationPathwayComparison[];
+    summary: string;
+    source: "ai_model" | "deterministic_fallback";
+    disclaimer: string;
+  };
+  created_at: string;
+}
+
+export interface CareerTwinChatMessage {
+  id: string;
+  user_id: string;
+  role: "user" | "assistant";
+  content: string;
+  reasoning?: string;
+  citations?: string[];
+  source?: "ai_model" | "deterministic_fallback";
+  created_at: string;
+}
+
+export type CareerTwinSkillStatus =
+  | "verified"
+  | "assessed"
+  | "self_reported"
+  | "developing"
+  | "recommended";
+
+export interface CareerTwinSkillNode {
+  id: string;
+  name: string;
+  category: string;
+  status: CareerTwinSkillStatus;
+  score: number | null;
+  evidence_count: number;
+  explanation: string;
+  next_step: string;
+  linked_artifacts: string[];
+}
+
+export type CareerPathwayStageKey =
+  | "current_profile"
+  | "required_skills"
+  | "learning_activities"
+  | "practical_projects"
+  | "career_milestones"
+  | "career_opportunities";
+
+export interface CareerPathwayGraphNode {
+  id: string;
+  stage: CareerPathwayStageKey;
+  stage_label: string;
+  title: string;
+  subtitle: string;
+  status: "verified" | "in_progress" | "recommended" | "missing_data";
+  explanation: string;
+  evidence_refs: string[];
+  milestone_id?: string;
+  pathway_id?: string;
+  completed?: boolean;
+}
+
+export interface CareerTwinTimelineEvent {
+  id: string;
+  stage: "profile" | "learning" | "project" | "assessment" | "goal";
+  title: string;
+  detail: string;
+  date_label: string;
+  status: "completed" | "in_progress" | "upcoming";
+  evidence_backed: boolean;
+}
+
+export interface CareerSkillGapRecord {
+  id: string;
+  user_id: string;
+  pathway_title: string;
+  skill_name: string;
+  current_score: number | null;
+  evidence_status: "verified" | "assessed" | "self_reported" | "missing";
+  priority: "high" | "medium" | "low";
+  gap_reason: string;
+  next_action: string;
+  limitations: string;
+  source: "ai_model" | "deterministic_fallback";
+  updated_at: string;
+}
+
+export interface CareerLearningActivity {
+  id: string;
+  user_id: string;
+  pathway_id?: string | null;
+  title: string;
+  skill_focus: string;
+  activity_type: "course" | "reading" | "practice" | "project" | "assessment";
+  provider_name: string;
+  resource_url?: string;
+  status: "planned" | "in_progress" | "completed";
+  verification_state: "self_reported" | "pending_review" | "verified";
+  evidence_note?: string;
+  source_name?: string;
+  retrieved_at?: string | null;
+  completed_at?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CareerProgressEvent {
+  id: string;
+  user_id: string;
+  event_type:
+    | "profile_updated"
+    | "goals_updated"
+    | "twin_generated"
+    | "learning_completed"
+    | "evidence_submitted"
+    | "milestone_completed"
+    | "assessment_submitted"
+    | "github_synced"
+    | "simulation_saved";
+  title: string;
+  detail: string;
+  evidence_verified: boolean;
+  source_table?: string;
+  source_id?: string;
+  occurred_at: string;
+}
+
+export interface CareerAiUsageRecord {
+  id: string;
+  user_id: string;
+  operation: "generate" | "chat" | "simulate" | "pathway" | "skill_gap";
+  provider: string;
+  model: string;
+  prompt_tokens: number;
+  completion_tokens: number;
+  total_tokens: number;
+  estimated_cost_usd: number;
+  latency_ms: number;
+  status: "success" | "provider_error" | "timeout" | "rate_limited" | "validation_error";
+  error_code?: string;
+  idempotency_key?: string;
+  created_at: string;
+}
+
+export interface CareerAiJob {
+  id: string;
+  user_id: string;
+  job_type: "generate_twin" | "refresh_pathways" | "github_sync";
+  idempotency_key: string;
+  status: "queued" | "processing" | "completed" | "failed_retryable" | "dead_letter";
+  payload: Record<string, unknown>;
+  result_summary?: Record<string, unknown> | null;
+  attempts: number;
+  max_attempts: number;
+  last_error?: string;
+  next_retry_at?: string | null;
+  completed_at?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ExternalDataCacheRecord {
+  cache_key: string;
+  provider: string;
+  source_name: string;
+  source_url: string;
+  payload: Record<string, unknown>;
+  http_status: number;
+  retrieved_at: string;
+  expires_at: string;
+}
+
+export interface ExternalIntegrationStatus {
+  id: string;
+  name: string;
+  category: "code_portfolio" | "learning" | "jobs" | "skills_taxonomy" | "labour_market";
+  status: "active_public" | "active_authenticated" | "not_configured";
+  requires_env: string[];
+  documentation_url: string;
+  note: string;
+}
+
+export interface GitHubSyncSummary {
+  username: string;
+  profile_url: string;
+  public_repos_count: number;
+  followers_count: number;
+  top_languages: Array<{ language: string; repo_count: number }>;
+  repositories: Array<{
+    name: string;
+    html_url: string;
+    description: string;
+    language: string;
+    stars: number;
+    updated_at: string;
+  }>;
+  source_name: string;
+  retrieved_at: string;
+  expires_at: string;
+  from_cache: boolean;
+  disclaimer: string;
+}
+
+export interface CareerTwinSnapshot {
+  profile: CareerTwinProfile;
+  source_student: {
+    id: string;
+    full_name: string;
+    headline: string;
+    college_name: string;
+    department_name: string;
+    readiness_score: number;
+    has_bio: boolean;
+    has_github: boolean;
+    has_resume: boolean;
+    github_url?: string;
+  };
+  ai_disclosure: {
+    label: string;
+    disclaimer: string;
+    provider_mode: "ai_model" | "deterministic_fallback";
+    provider_health: "healthy" | "degraded" | "open_circuit" | "unconfigured";
+  };
+  needs_refresh?: boolean;
+  missing_profile_prompts: string[];
+  overview: {
+    strengths: Array<{ label: string; basis: string; evidence_backed: boolean }>;
+    development_areas: Array<{ label: string; reason: string; priority: "high" | "medium" }>;
+    recommended_directions: Array<{
+      title: string;
+      alignment_pct: number;
+      rationale: string;
+    }>;
+    evidence_achievements: Array<{
+      id: string;
+      title: string;
+      type: string;
+      reviewer?: string;
+      verified: boolean;
+      date: string;
+    }>;
+  };
+  recommendations: CareerRecommendation[];
+  pathways: CareerPathway[];
+  pathway_graph: {
+    active_pathway_title: string;
+    nodes: CareerPathwayGraphNode[];
+    stages: Array<{ key: CareerPathwayStageKey; label: string }>;
+  };
+  skills_network: CareerTwinSkillNode[];
+  skill_gaps?: CareerSkillGapRecord[];
+  learning_activities?: CareerLearningActivity[];
+  progress_events?: CareerProgressEvent[];
+  timeline: CareerTwinTimelineEvent[];
+  simulations: CareerSimulationRecord[];
+  chat_history: CareerTwinChatMessage[];
+  ai_usage_summary?: {
+    total_calls: number;
+    total_tokens: number;
+    estimated_cost_usd: number;
+    failed_calls: number;
+  };
+  pending_jobs?: CareerAiJob[];
+  external_integrations?: ExternalIntegrationStatus[];
+  github_sync?: GitHubSyncSummary | null;
+  pagination?: {
+    recommendations: { page: number; limit: number; total: number; total_pages: number };
+    simulations: { page: number; limit: number; total: number; total_pages: number };
+    chat_history: { page: number; limit: number; total: number; total_pages: number };
+  };
+  usage: {
+    remaining: number;
+    limit_per_hour: number;
+  };
+}

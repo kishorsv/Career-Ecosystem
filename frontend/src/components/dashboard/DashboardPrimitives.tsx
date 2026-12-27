@@ -33,32 +33,31 @@ export function StatCard({
     indigo: "bg-sky-500/10 text-sky-700 dark:text-sky-300",
   };
   return (
-    <div className="ce-card p-5 transition hover:border-[#0d7480]/35">
+    <div className="ce-stat-card">
       <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-wider opacity-60">
-            {label}
-          </p>
-          <p className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
-            {value}
-          </p>
+        <div className="min-w-0">
+          <p className="ce-card-heading">{label}</p>
+          <p className="ce-metric-value mt-2">{value}</p>
         </div>
         {icon && (
           <span
-            className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${toneRing[tone]}`}
+            className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${toneRing[tone]}`}
+            aria-hidden="true"
           >
             {icon}
           </span>
         )}
       </div>
       {(helper || badge) && (
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px] leading-snug">
           {badge && (
-            <span className="rounded-full bg-[#0d7480]/10 px-2 py-0.5 font-medium text-[#0d7480] dark:text-[#6fd8e4]">
+            <span className="rounded-full bg-[#087f8c]/12 px-2.5 py-0.5 text-[11px] font-semibold text-[#06606a] dark:bg-[#0e9aa8]/22 dark:text-[#6edbe6]">
               {badge}
             </span>
           )}
-          {helper && <span className="opacity-65">{helper}</span>}
+          {helper && (
+            <span className="text-[var(--ce-ink-secondary)]">{helper}</span>
+          )}
         </div>
       )}
     </div>
@@ -80,11 +79,13 @@ export function SectionCard({
 }) {
   return (
     <section className={`ce-card p-5 sm:p-6 ${className}`}>
-      <div className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-current/10 pb-3.5">
-        <div>
-          <h2 className="text-base font-semibold sm:text-lg">{title}</h2>
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-[var(--ce-divider)] pb-3">
+        <div className="min-w-0">
+          <h2 className="ce-section-title">{title}</h2>
           {subtitle && (
-            <p className="mt-0.5 text-xs opacity-65 sm:text-sm">{subtitle}</p>
+            <p className="mt-1 text-[13.5px] leading-snug text-[var(--ce-ink-secondary)]">
+              {subtitle}
+            </p>
           )}
         </div>
         {action && <div className="flex flex-wrap items-center gap-2">{action}</div>}

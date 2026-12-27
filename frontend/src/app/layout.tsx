@@ -51,6 +51,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       data-type="software"
       data-radius="soft"
       data-ground="sky"
+      data-mode="light"
       data-buttons="pill"
       data-motion=""
       suppressHydrationWarning
@@ -117,17 +118,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body suppressHydrationWarning>
         {children}
         <Script
-          id="ce-boot-guards"
-          strategy="beforeInteractive"
-          dangerouslySetInnerHTML={{
-            __html:
-              "document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700);document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500);",
-          }}
-        />
-        <Script
           id="ce-backgrounds-js"
           src="/assets/backgrounds/backgrounds.js"
-          strategy="beforeInteractive"
+          strategy="afterInteractive"
         />
       </body>
     </html>

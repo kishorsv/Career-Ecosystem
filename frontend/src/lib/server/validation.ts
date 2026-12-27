@@ -402,3 +402,96 @@ export const PartnershipUpdateSchema = z.object({
   owner_email: z.string().trim().max(200).optional(),
   crm_notes: z.string().trim().max(3000).optional(),
 });
+
+export const CareerTwinProfileUpdateSchema = z.object({
+  career_interests: z
+    .array(z.string().trim().min(2).max(80))
+    .max(12)
+    .optional(),
+  career_goals: z
+    .array(z.string().trim().min(3).max(200))
+    .max(10)
+    .optional(),
+});
+
+export const CareerTwinGenerateSchema = z.object({
+  focus_pathway: z.string().trim().min(2).max(120).optional(),
+  career_interests: z.array(z.string().trim().min(2).max(80)).max(12).optional(),
+  career_goals: z.array(z.string().trim().min(3).max(200)).max(10).optional(),
+});
+
+export const CareerTwinRecommendationPatchSchema = z.object({
+  recommendation_id: z.string().trim().min(2).max(120),
+  status: z.enum(["active", "saved", "completed", "dismissed"]),
+});
+
+export const CareerTwinMilestonePatchSchema = z.object({
+  pathway_id: z.string().trim().min(2).max(120),
+  milestone_id: z.string().trim().min(2).max(120).optional(),
+  completed: z.boolean().optional(),
+  pathway_status: z.enum(["explored", "active", "paused", "archived"]).optional(),
+});
+
+export const CAREER_SIMULATION_PATHWAYS = [
+  "Software Development",
+  "Data Analytics",
+  "AI and Machine Learning",
+  "Cybersecurity",
+  "Product Management",
+] as const;
+
+export const CareerTwinSimulationSchema = z.object({
+  simulation_name: z.string().trim().min(2).max(160).optional(),
+  selected_pathway: z.string().trim().min(2).max(120),
+  compare_pathways: z.array(z.string().trim().min(2).max(120)).min(1).max(5),
+});
+
+export const CareerTwinChatSchema = z.object({
+  question: z
+    .string()
+    .trim()
+    .min(3, "Please enter a question of at least 3 characters.")
+    .max(1000),
+  idempotency_key: z.string().trim().min(4).max(160).optional(),
+});
+
+export const CareerLearningActivityCreateSchema = z.object({
+  pathway_id: z.string().trim().max(120).optional(),
+  title: z.string().trim().min(3, "Title must be at least 3 characters.").max(200),
+  skill_focus: z.string().trim().min(2).max(140),
+  activity_type: z
+    .enum(["course", "reading", "practice", "project", "assessment"])
+    .default("course"),
+  provider_name: z.string().trim().min(2).max(140).default("Self-Directed"),
+  resource_url: safeUrlField(400).optional().default(""),
+  evidence_note: z.string().trim().max(1000).optional().default(""),
+});
+
+export const CareerLearningActivityPatchSchema = z.object({
+  activity_id: z.string().trim().min(2).max(120),
+  status: z.enum(["planned", "in_progress", "completed"]),
+  evidence_note: z.string().trim().max(1000).optional(),
+});
+
+export const CareerEvidenceSubmitSchema = z.object({
+  title: z.string().trim().min(4, "Project title must be at least 4 characters.").max(200),
+  summary: z.string().trim().min(15, "Provide at least 15 characters describing your deliverable.").max(3000),
+  repo_url: safeUrlField(400).optional().default(""),
+  artifact_url: safeUrlField(400).optional().default(""),
+  skills_demonstrated: z.array(z.string().trim().min(1).max(100)).min(1).max(10),
+  visibility: z
+    .enum(["public", "employers_and_colleges", "private"])
+    .default("employers_and_colleges"),
+});
+
+export const CareerTwinJobCreateSchema = z.object({
+  job_type: z.enum(["generate_twin", "refresh_pathways", "github_sync"]).default("generate_twin"),
+  idempotency_key: z.string().trim().min(4).max(160).optional(),
+  focus_pathway: z.string().trim().min(2).max(120).optional(),
+  github_username: z.string().trim().max(200).optional(),
+});
+
+export const GitHubSyncSchema = z.object({
+  username_or_url: z.string().trim().min(1, "GitHub username or URL is required.").max(250),
+  force_refresh: z.boolean().optional().default(false),
+});

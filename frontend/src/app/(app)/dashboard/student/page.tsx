@@ -16,6 +16,7 @@ import {
   Lightbulb,
   Settings,
   ShieldCheck,
+  Sparkles,
   UserCircle2,
   Users,
 } from "lucide-react";
@@ -107,6 +108,12 @@ export default function StudentDashboardPage() {
 
   const navItems: NavItem[] = [
     { id: "overview", label: "Overview", icon: <LayoutDashboard className="h-4 w-4" /> },
+    {
+      id: "career-twin",
+      label: "Career Twin AI",
+      icon: <Sparkles className="h-4 w-4" />,
+      href: "/career-twin",
+    },
     { id: "mentor", label: "AI Career Mentor", icon: <Bot className="h-4 w-4" /> },
     { id: "readiness", label: "Readiness Tracker", icon: <Gauge className="h-4 w-4" /> },
     { id: "profile", label: "Personal Profile", icon: <UserCircle2 className="h-4 w-4" /> },
@@ -157,7 +164,7 @@ export default function StudentDashboardPage() {
         }));
       }}
     >
-      <div className="space-y-6">
+      <div className="space-y-5">
         <DemoDataBanner
           roleLabel={liveSynced ? "Student · Server API Connected" : "Student Role"}
           onReset={handleReset}
