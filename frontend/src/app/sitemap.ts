@@ -10,6 +10,7 @@ const PUBLIC_ROUTES = [
   "/for-colleges",
   "/demo",
   "/partnerships",
+  "/pilot",
   "/pricing",
   "/contact",
   "/login",

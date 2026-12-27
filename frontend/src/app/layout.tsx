@@ -9,20 +9,38 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+const appBaseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://careerecosystem.in";
+
 export const metadata: Metadata = {
-  metadataBase: new URL("http://localhost:3000"),
-  title: "Career Ecosystem: Skill-verified career workspace for campuses",
+  metadataBase: new URL(appBaseUrl),
+  title: {
+    default: "Career Ecosystem — Build Skills. Prove Your Work. Shape Your Career.",
+    template: "%s | Career Ecosystem",
+  },
   description:
-    "Connect students, companies, and college placement cells where verified projects, skill assessments, and employer reviews back every career record.",
+    "Connect students (18+), companies, and college placement cells where verified projects, skill assessments, and employer reviews back every career record.",
+  keywords: [
+    "Career Ecosystem",
+    "Work Proof Passport",
+    "Mysuru Bengaluru campus pilot",
+    "verified student skills India",
+    "college placement platform",
+    "Real-World Problem Exchange",
+  ],
   openGraph: {
     type: "website",
-    title: "Career Ecosystem: Skill-verified career workspace for campuses",
+    siteName: "Career Ecosystem",
+    title: "Career Ecosystem — Build Skills. Prove Your Work. Shape Your Career.",
     description:
-      "Verified Work Proof Passports, skill gap checks, real-world problem briefs, and campus placement tracking in one system.",
-    images: ["/share.jpg"],
+      "Verified Work Proof Passports, skill gap checks, real-world problem briefs, and campus placement tracking in one platform.",
+    images: [{ url: "/share.jpg", width: 1200, height: 630, alt: "Career Ecosystem" }],
   },
   twitter: {
     card: "summary_large_image",
+    title: "Career Ecosystem — Build Skills. Prove Your Work. Shape Your Career.",
+    description:
+      "Prove your skills through real projects and verified work evidence instead of resumes alone.",
+    images: ["/share.jpg"],
   },
 };
 

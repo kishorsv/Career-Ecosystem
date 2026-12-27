@@ -96,6 +96,18 @@ export async function POST(req: Request) {
           ? { ...s, endorsements: [end, ...s.endorsements] }
           : s
       ),
+      notifications: [
+        {
+          id: `not-end-${Date.now()}`,
+          user_id: targetStu.user_id,
+          title: `College endorsement issued`,
+          message: `${college.institution_name} endorsed you for ${parsed.data.skill_tags.join(", ")}.`,
+          category: "verification" as const,
+          is_read: false,
+          created_at: end.created_at,
+        },
+        ...db.notifications,
+      ],
     });
     appendAuditLog(
       req,
@@ -118,6 +130,16 @@ export async function POST(req: Request) {
         { status: 422 }
       );
     }
+    if (
+      db.departments.some(
+        (d) => d.college_id === college.id && d.code.toUpperCase() === code
+      )
+    ) {
+      return NextResponse.json(
+        { error: `Department code "${code}" already exists for your institution.` },
+        { status: 409 }
+      );
+    }
     const dept = {
       id: `dep-${Date.now()}`,
       college_id: college.id,
@@ -133,6 +155,36 @@ export async function POST(req: Request) {
       departments: [...db.departments, dept],
     });
     return NextResponse.json({ department: dept }, { status: 201 });
+  }
+
+  if (body.action === "submit_verification") {
+    const code = String(body.aishe_or_code || college.aishe_or_code || "").trim();
+    if (code.length < 3) {
+      return NextResponse.json(
+        { error: "Valid AISHE or institutional code is required." },
+        { status: 422 }
+      );
+    }
+    const verId = `ver-${Date.now()}`;
+    persistServerDb({
+      ...db,
+      verifications: [
+        {
+          id: verId,
+          org_id: college.id,
+          org_name: college.institution_name,
+          org_type: "college",
+          registration_number: code,
+          domain: college.website.replace(/^https?:\/\//, "") || "pending.edu.in",
+          document_url: String(body.document_url || "/files/institutional-verification.pdf"),
+          status: "pending",
+          notes: "Submitted institutional accreditation verification packet.",
+          submitted_at: new Date().toISOString(),
+        },
+        ...db.verifications.filter((v) => v.org_id !== college.id),
+      ],
+    });
+    return NextResponse.json({ ok: true, verification_id: verId }, { status: 201 });
   }
 
   return NextResponse.json({ error: "Unsupported college action." }, { status: 400 });

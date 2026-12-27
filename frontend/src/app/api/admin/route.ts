@@ -54,6 +54,10 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ error: "Verification item not found." }, { status: 404 });
     }
 
+    const targetComp = db.companies.find((c) => c.id === target.org_id);
+    const targetCol = db.colleges.find((col) => col.id === target.org_id);
+    const ownerUserId = targetComp?.user_id || targetCol?.user_id;
+
     persistServerDb({
       ...db,
       verifications: db.verifications.map((v) =>
@@ -73,6 +77,25 @@ export async function PATCH(req: Request) {
           ? { ...col, verification_status: decision }
           : col
       ),
+      users: ownerUserId
+        ? db.users.map((u) =>
+            u.id === ownerUserId ? { ...u, verification_status: decision } : u
+          )
+        : db.users,
+      notifications: ownerUserId
+        ? [
+            {
+              id: `not-ver-${Date.now()}`,
+              user_id: ownerUserId,
+              title: `Verification ${decision}: ${target.org_name}`,
+              message: notes,
+              category: "verification" as const,
+              is_read: false,
+              created_at: new Date().toISOString(),
+            },
+            ...db.notifications,
+          ]
+        : db.notifications,
     });
 
     appendAuditLog(

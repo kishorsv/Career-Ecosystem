@@ -111,24 +111,41 @@ export async function POST(req: Request) {
     created_at: new Date().toISOString(),
   };
 
+  const companyOwnerUserId = db.companies.find((c) => c.id === opp.company_id)?.user_id;
+  const nowNotif = new Date().toISOString();
+  const nextNotifications = [
+    {
+      id: `not-app-stu-${Date.now()}`,
+      user_id: student.user_id,
+      title: `Application submitted: ${opp.title}`,
+      message: `Server recorded ${gap.matchPct}% verified skill alignment.`,
+      category: "application" as const,
+      is_read: false,
+      created_at: nowNotif,
+    },
+    ...(companyOwnerUserId
+      ? [
+          {
+            id: `not-app-comp-${Date.now()}`,
+            user_id: companyOwnerUserId,
+            title: `New application: ${opp.title}`,
+            message: `${student.full_name} applied with ${gap.matchPct}% verified skill match.`,
+            category: "application" as const,
+            is_read: false,
+            created_at: nowNotif,
+          },
+        ]
+      : []),
+    ...db.notifications,
+  ];
+
   persistServerDb({
     ...db,
     applications: [app, ...db.applications],
     opportunities: db.opportunities.map((o) =>
       o.id === opp.id ? { ...o, applicants_count: o.applicants_count + 1 } : o
     ),
-    notifications: [
-      {
-        id: `not-${Date.now()}`,
-        user_id: student.user_id,
-        title: `Application submitted: ${opp.title}`,
-        message: `Server recorded ${gap.matchPct}% verified skill alignment.`,
-        category: "application",
-        is_read: false,
-        created_at: new Date().toISOString(),
-      },
-      ...db.notifications,
-    ],
+    notifications: nextNotifications,
   });
 
   metric("applications.submitted", 1, { type: opp.opportunity_type });
@@ -194,9 +211,27 @@ export async function PATCH(req: Request) {
     interview_link: parsed.data.interview_link ?? app.interview_link,
   };
 
+  const stuOwnerUserId = db.students.find((s) => s.id === app.student_id)?.user_id;
+  const stageNotifs =
+    auth.user.role !== "student" && stuOwnerUserId
+      ? [
+          {
+            id: `not-stage-${Date.now()}`,
+            user_id: stuOwnerUserId,
+            title: `Application update: ${app.opportunity_title}`,
+            message: `Status moved to "${updated.status.replace(/_/g, " ")}" by ${app.company_name}.`,
+            category: "application" as const,
+            is_read: false,
+            created_at: new Date().toISOString(),
+          },
+          ...db.notifications,
+        ]
+      : db.notifications;
+
   persistServerDb({
     ...db,
     applications: db.applications.map((a) => (a.id === app.id ? updated : a)),
+    notifications: stageNotifs,
   });
 
   metric("applications.status_changed", 1, { status: updated.status });

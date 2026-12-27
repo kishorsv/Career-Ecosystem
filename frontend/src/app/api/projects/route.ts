@@ -88,12 +88,29 @@ export async function POST(req: Request) {
     return nextStu;
   });
 
+  const ownerStudent = db.students.find((st) => st.id === project.owner_id);
+  const nextNotifications = ownerStudent
+    ? [
+        {
+          id: `not-rev-${Date.now()}`,
+          user_id: ownerStudent.user_id,
+          title: `Verified project review: ${project.title}`,
+          message: `${reviewerOrg} rated your deliverable ${parsed.data.rating}/5 and added it to your Work Proof Passport.`,
+          category: "review" as const,
+          is_read: false,
+          created_at: nowIso,
+        },
+        ...db.notifications,
+      ]
+    : db.notifications;
+
   persistServerDb({
     ...db,
     projects: db.projects.map((p) =>
       p.id === project.id ? updatedProject : p
     ),
     students: nextStudents,
+    notifications: nextNotifications,
   });
 
   appendAuditLog(

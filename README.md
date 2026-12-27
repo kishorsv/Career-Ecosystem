@@ -53,4 +53,10 @@ All sample seed accounts are clearly marked as demo data and accept password `Pi
 - [Monetisation, Pricing & Razorpay Billing Guide](docs/MONETISATION_AND_BILLING.md)
 - [Production Readiness Audit & Deployment Guide](docs/PRODUCTION_DEPLOYMENT_AND_AUDIT.md)
 - [Startup Launch Strategy & 90-Day Roadmap](docs/STARTUP_LAUNCH_STRATEGY.md)
+- [Final System Integration Report (Stage 8)](docs/FINAL_SYSTEM_REPORT.md)
+- [Stage 9 Launch Package — Brand Guidelines](docs/launch/BRAND_GUIDELINES.md)
+- [Stage 9 Launch Package — Legal Drafts for Review](docs/launch/LEGAL_DRAFTS_FOR_REVIEW.md)
+- [Stage 9 Launch Package — Onboarding & Ops SOPs](docs/launch/ONBOARDING_AND_OPERATIONS.md)
+- [Stage 9 Launch Package — Marketing & Demo Kit](docs/launch/MARKETING_AND_LAUNCH_KIT.md)
+- [Stage 9 Launch Readiness Checklist](docs/launch/STAGE9_LAUNCH_READINESS_CHECKLIST.md)
 

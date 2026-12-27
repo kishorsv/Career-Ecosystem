@@ -101,6 +101,19 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Problem statement not found." }, { status: 404 });
     }
 
+    const duplicateProp = db.projects.find(
+      (p) =>
+        p.owner_id === student.id &&
+        p.title.toLowerCase() === parsed.data.title.toLowerCase() &&
+        (p.status === "submitted" || p.status === "verified")
+    );
+    if (duplicateProp) {
+      return NextResponse.json(
+        { error: "You have already submitted a proposal with this title." },
+        { status: 409 }
+      );
+    }
+
     const submission: ProjectItem = {
       id: `proj-${Date.now()}`,
       title: parsed.data.title,
@@ -121,6 +134,22 @@ export async function POST(req: Request) {
       created_at: new Date().toISOString(),
     };
 
+    const compOwnerId = db.companies.find((c) => c.id === brief.company_id)?.user_id;
+    const nextNotifications = compOwnerId
+      ? [
+          {
+            id: `not-prob-${Date.now()}`,
+            user_id: compOwnerId,
+            title: `Problem proposal received: ${brief.title}`,
+            message: `${student.full_name} submitted "${submission.title}" for review.`,
+            category: "review" as const,
+            is_read: false,
+            created_at: submission.created_at,
+          },
+          ...db.notifications,
+        ]
+      : db.notifications;
+
     persistServerDb({
       ...db,
       projects: [submission, ...db.projects],
@@ -129,6 +158,7 @@ export async function POST(req: Request) {
           ? { ...o, applicants_count: o.applicants_count + 1 }
           : o
       ),
+      notifications: nextNotifications,
     });
 
     metric("problems.proposal_submitted", 1, { outcome: "success" });
